@@ -1,0 +1,10 @@
+layout {
+    border {
+        active-color "#f9b6ae"
+        inactive-color "#554442"
+        urgent-color "#f97386"
+    }
+}
+overview {
+    backdrop-color "#130c0c"
+}

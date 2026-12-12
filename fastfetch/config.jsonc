@@ -1,0 +1,25 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "kitty-direct",
+    "source": "/home/kotbruh/.config/fastfetch/logo.png",
+    "width": 8,
+    "height": 4,
+    "padding": {
+      "right": 2
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "38;2;249;182;174",
+      "output": "38;2;249;224;221"
+    }
+  },
+  "modules": [
+    { "type": "os",     "key": "\uf30a  os    ", "format": "{name} {version-id}" },
+    { "type": "kernel", "key": "\uf17c  kernel", "format": "{release}" },
+    { "type": "uptime", "key": "\uf017  up    " },
+    { "type": "memory", "key": "\udb80\udf5b  mem   ", "format": "{used} / {total}" }
+  ]
+}
