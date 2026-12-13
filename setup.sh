@@ -1,10 +1,11 @@
 #!/bin/sh
-# redbloom: ./setup.sh [путь/к/обоям.png]
+# redbloom: ./setup.sh [путь/к/обоям.png]  (без аргумента ставятся обои из wallpapers/)
 # Не тестировался. Для Fedora. Старые конфиги сохраняются в ~/.config-backup-redbloom-*
 set -eu
 dir="$(cd "$(dirname "$0")" && pwd)"
 wall="${1:-}"
 [ -z "$wall" ] || wall="$(realpath -e "$wall")"
+default_wall="$dir/wallpapers/1788720422-990300-golden-trust.png"
 backup="$HOME/.config-backup-redbloom-$(date +%Y%m%d-%H%M%S)"
 
 echo ":: пакеты"
@@ -61,12 +62,15 @@ for name in niri quickshell/niri fastfetch ghostty fish; do
 done
 mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Videos/Screencasts"
 
-if [ -n "$wall" ]; then
-    echo ":: обои и цвета"
-    sh "$HOME/.config/quickshell/niri/scripts/apply.sh" "$wall"
+echo ":: обои и цвета"
+# обои по умолчанию кладём в ~/Pictures, оттуда их берёт выбор обоев в настройках
+cp -n "$default_wall" "$HOME/Pictures/"
+if [ -z "$wall" ]; then
+    wall="$HOME/Pictures/$(basename "$default_wall")"
 else
-    echo "!! обои не указаны: выбери их потом в настройках шелла (Win+S)"
+    sed -i "s|\"wallpaper\": \".*\"|\"wallpaper\": \"$wall\"|" "$HOME/.config/quickshell/niri/settings.json"
 fi
+sh "$HOME/.config/quickshell/niri/scripts/apply.sh" "$wall"
 
 for font in "Material Symbols Rounded" "Symbols Nerd Font"; do
     fc-list : family | grep -q "$font" || echo "!! нет шрифта: $font, поставь вручную"

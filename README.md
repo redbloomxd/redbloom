@@ -8,8 +8,10 @@ niri + Quickshell, Material You colors generated from your wallpaper.
 <img src="screenshots/04-notification.png" width="49%"> <img src="screenshots/05-terminal.png" width="49%">
 
 ```
-./setup.sh path/to/wallpaper.png
+./setup.sh [path/to/wallpaper.png]
 ```
+
+Without an argument the bundled wallpaper from `wallpapers/` is used.
 
 Fedora, untested. `/home/kotbruh` paths in the configs are replaced with yours.
 Screen recording currently requires an NVIDIA GPU (`h264_nvenc`).
@@ -26,8 +28,10 @@ echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput
 niri + Quickshell, цвета Material You из обоев.
 
 ```
-./setup.sh путь/к/обоям.png
+./setup.sh [путь/к/обоям.png]
 ```
+
+Без аргумента ставятся обои из `wallpapers/`.
 
 Fedora, не тестировался. Пути `/home/kotbruh` в конфигах заменяются на твои.
 Запись экрана пока работает только на NVIDIA (`h264_nvenc`).
