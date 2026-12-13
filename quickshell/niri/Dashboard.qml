@@ -63,9 +63,18 @@ PopupPanel {
         property real sz: 120
         property int lobes: 10
         implicitWidth: sz; implicitHeight: sz
+        // эффекты Fun применяются ко всей обложке сразу, чтобы маска и картинка не разъезжались
+        transform: [
+            Translate { y: (art.visible && Settings.cfg.cookieBob) ? Settings.bobY : 0 },
+            Scale {
+                origin.x: art.width / 2; origin.y: art.height / 2
+                xScale: (art.visible && Settings.cfg.cookieTween) ? 1 + Settings.tweenS : 1
+                yScale: (art.visible && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.8 : 1
+            }
+        ]
 
-        Cookie { anchors.fill: parent; color: Theme.accent; lobes: art.lobes; depth: 0.05 }
-        Cookie { id: mask; anchors.fill: parent; color: "black"; lobes: art.lobes; depth: 0.05; visible: false; layer.enabled: true }
+        Cookie { fx: false; anchors.fill: parent; color: Theme.accent; lobes: art.lobes; depth: 0.05 }
+        Cookie { fx: false; id: mask; anchors.fill: parent; color: "black"; lobes: art.lobes; depth: 0.05; visible: false; layer.enabled: true }
         Image {
             anchors.fill: parent
             source: Media.artUrl
@@ -674,8 +683,23 @@ PopupPanel {
                         highlightMoveVelocity: -1
                         onModelChanged: positionViewAtBeginning()
                         delegate: Text {
+                            id: lyr
                             required property var modelData
                             required property int index
+                            // «твинслоп» для текста (Fun → двигать весь текст)
+                            readonly property bool fxOn: visible && Settings.cfg.cookieTweenText
+                            transform: [
+                                Rotation {
+                                    origin.x: lyr.width / 2; origin.y: lyr.height / 2
+                                    angle: (lyr.fxOn && Settings.cfg.cookieBob) ? Settings.bobAngle * 0.4 * Settings.cfg.cookieTextAmount : 0
+                                },
+                                Translate { y: (lyr.fxOn && Settings.cfg.cookieBob) ? Settings.bobY * Settings.cfg.cookieTextAmount : 0 },
+                                Scale {
+                                    origin.x: lyr.width / 2; origin.y: lyr.height / 2
+                                    xScale: (lyr.fxOn && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 * Settings.cfg.cookieTextAmount : 1
+                                    yScale: (lyr.fxOn && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 * Settings.cfg.cookieTextAmount : 1
+                                }
+                            ]
                             readonly property bool now: index === mp.line
                             width: ListView.view.width
                             text: modelData.text

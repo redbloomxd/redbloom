@@ -19,8 +19,21 @@ Text {
     horizontalAlignment: Text.AlignHCenter
     verticalAlignment: Text.AlignVCenter
     Layout.preferredWidth: Math.round(18 * Settings.cfg.iconScale)
-    transform: Rotation {
-        origin.x: ic.width / 2; origin.y: ic.height / 2
-        angle: (ic.visible && Settings.spinActive) ? Settings.spinAngle : 0   // скрытые не подписаны на угол
-    }
+    transform: [
+        Rotation {
+            origin.x: ic.width / 2; origin.y: ic.height / 2
+            angle: (ic.visible && Settings.spinActive) ? Settings.spinAngle : 0   // скрытые не подписаны на угол
+        },
+        // те же кивок, подпрыгивание и резиновая растяжка, что и у печенек: иконка двигается вместе с ними
+        Rotation {
+            origin.x: ic.width / 2; origin.y: ic.height / 2
+            angle: (ic.visible && Settings.cfg.cookieBob) ? Settings.bobAngle : 0
+        },
+        Translate { y: (ic.visible && Settings.cfg.cookieBob) ? Settings.bobY : 0 },
+        Scale {
+            origin.x: ic.width / 2; origin.y: ic.height / 2
+            xScale: (ic.visible && Settings.cfg.cookieTween) ? 1 + Settings.tweenS : 1
+            yScale: (ic.visible && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.8 : 1
+        }
+    ]
 }

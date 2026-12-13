@@ -18,10 +18,77 @@ Singleton {
     property real audioAvg: 0
     property real kick: 0
     Process {
-        running: root.spinActive && adapter.spinReact
+        running: (root.spinActive && adapter.spinReact) || adapter.cookieReact || adapter.cookieBob || adapter.cookieTween
         command: ["python3", Quickshell.shellPath("scripts/audiolevel.py")]
         stdout: SplitParser { onRead: d => root.audioLevel = parseFloat(d) || 0 }
-        onRunningChanged: if (!running) { root.audioLevel = 0; root.audioAvg = 0; root.kick = 0 }
+        onRunningChanged: if (!running) { root.audioLevel = 0; root.audioAvg = 0; root.kick = 0; root.wAvg = 0; root.wKick = 0; root.wobbleBoost = 0; root.bAvg = 0 }
+    }
+    // «качание головой»: печеньки кивают на каждый бит (пружина с затуханием), слегка подпрыгивая
+    property real bobAngle: 0
+    property real bobVel: 0
+    property real bobY: 0
+    property real bobYVel: 0
+    property real bobDir: 1
+    property real bAvg: 0
+    property real bSince: 1
+    // «твинслоп»: резиновое сжатие и растяжение на каждый удар (пружина с овершутом)
+    property real tweenS: 0
+    property real tweenVel: 0
+    property real tweenDir: 1
+    FrameAnimation {
+        running: adapter.cookieBob || adapter.cookieTween
+        property real acc: 0
+        onTriggered: {
+            acc += frameTime
+            if (acc < 1 / 40) return
+            const dt = Math.min(acc, 0.05)
+            acc = 0
+            const lv = root.audioLevel
+            root.bAvg += (lv - root.bAvg) * Math.min(1, dt * 1.5)
+            root.bSince += dt
+            const ph = adapter.cookiePhonk
+            const beat = (lv - root.bAvg > (ph ? 0.11 : 0.18)) && root.bSince > (ph ? 0.12 : 0.18)   // резкий скачок громкости = бит
+            const steady = lv > 0.2 && root.bSince > 0.55                // ровный звук без ударов: кивает в своём ритме
+            if (beat || steady) {
+                root.bSince = 0
+                root.bobDir = -root.bobDir                                // каждый бит в другую сторону
+                if (adapter.cookieBob) {
+                    const f = (0.5 + Math.min(1, lv) * 0.5) * adapter.cookieBobAmount * (ph ? 1.25 : 1)
+                    root.bobVel += root.bobDir * 480 * f
+                    root.bobYVel -= 200 * f
+                }
+                if (adapter.cookieTween) {
+                    root.tweenDir = beat ? -root.tweenDir : root.tweenDir   // удары чередуют «сплющить» и «вытянуть»
+                    root.tweenVel += root.tweenDir * (ph ? 12 : 8) * (0.5 + Math.min(1, lv) * 0.5) * adapter.cookieTweenAmount
+                }
+            }
+            root.tweenVel += ((ph ? -430 : -230) * root.tweenS - (ph ? 15 : 8) * root.tweenVel) * dt
+            root.tweenS = Math.max(-0.8, Math.min(0.8, root.tweenS + root.tweenVel * dt))
+            root.bobVel += ((ph ? -320 : -170) * root.bobAngle - (ph ? 17 : 11) * root.bobVel) * dt
+            root.bobAngle = Math.max(-60, Math.min(60, root.bobAngle + root.bobVel * dt))
+            root.bobYVel += ((ph ? -520 : -300) * root.bobY - (ph ? 22 : 16) * root.bobYVel) * dt
+            root.bobY += root.bobYVel * dt
+        }
+        onRunningChanged: if (!running) { root.bobAngle = 0; root.bobVel = 0; root.bobY = 0; root.bobYVel = 0; root.tweenS = 0; root.tweenVel = 0 }
+    }
+    // волнистость печенек под звук: 0..1, растёт с громкостью и «бьёт» на бите
+    property real wobbleBoost: 0
+    property real wAvg: 0
+    property real wKick: 0
+    FrameAnimation {
+        running: adapter.cookieReact
+        property real acc: 0
+        onTriggered: {
+            acc += frameTime
+            if (acc < 1 / 30) return
+            const lv = root.audioLevel
+            if (lv - root.wAvg > 0.18) root.wKick = 1
+            root.wAvg += (lv - root.wAvg) * Math.min(1, acc * 1.5)
+            root.wKick = Math.max(0, root.wKick - acc * 3.5)
+            root.wobbleBoost = Math.min(1, lv * 0.7 + root.wKick * 0.8)
+            acc = 0
+        }
+        onRunningChanged: if (!running) root.wobbleBoost = 0
     }
     FrameAnimation {
         running: root.spinActive
@@ -35,7 +102,7 @@ Singleton {
                 if (lv - root.audioAvg > 0.18) root.kick = 1                       // резкий скачок громкости = бит
                 root.audioAvg += (lv - root.audioAvg) * Math.min(1, acc * 1.5)      // среднее за ~0.7 с
                 root.kick = Math.max(0, root.kick - acc * 3.5)                      // удар затухает ~0.3 с
-                k = 0.2 + lv * 1.6 + root.kick * 3                                  // громче и на бит = быстрее
+                k = (adapter.spinning ? 0.2 : 0) + lv * 1.6 + root.kick * 3                                  // громче и на бит = быстрее
                 amp = 10 + 25 * Math.min(1, lv + root.kick * 0.8)
             }
             const p = (((root.spinPhase + acc * 45 * adapter.spinSpeed * adapter.spinDir * k) % 360) + 360) % 360
@@ -77,6 +144,16 @@ Singleton {
             property bool spinReact: false       // реагировать на громкость и биты звука
             property int cookieLobes: 0          // 0 = как задумано, иначе 3..16 у всех печенек
             property real cookieWobble: 1.0      // множитель глубины волн (0 = круги)
+            property bool cookieReact: false     // волны печенек усиливаются под звук и биты
+            property real cookieReactAmount: 1.0 // сила этого эффекта
+            property bool cookieBob: false       // печеньки качают головой под музыку
+            property real cookieBobAmount: 1.0   // сила качания
+            property bool cookieTween: false     // «твинслоп»: резиновое сжатие и растяжение на бит
+            property real cookieTweenAmount: 1.0 // сила растяжения
+            property bool cookieTweenText: false // двигать и текст по всему шеллу
+            property bool cookieTweenAll: false  // двигать все иконки в лаунчере, не только выбранную
+            property real cookieTextAmount: 1.0  // сила эффекта на тексте
+            property bool cookiePhonk: false     // «фонк»: резкий удар, тугая пружина, чувствительнее к ритму
             property real iconScale: 1.0
             // только Nothing
             property string nothingAccent: "#d71921"

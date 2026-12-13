@@ -22,6 +22,13 @@ Scope {
             implicitHeight: Theme.vertical ? 0 : Theme.topH
             color: "transparent"
 
+            // в оверлее niri бар плавно прячется и не ловит мышь
+            property real ovAlpha: Niri.overviewOpen ? 0 : 1
+            Behavior on ovAlpha { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            contentItem.opacity: ovAlpha
+            mask: Niri.overviewOpen ? emptyMask : null
+            Region { id: emptyMask }
+
             TrayMenu { id: trayMenu; anchor.window: win }
 
             // группа значков: ряд или колонка
@@ -221,6 +228,19 @@ Scope {
                                 id: trayIcon
                                 scale: trayArea.pressed ? 0.8 : (trayArea.containsMouse ? 1.2 : 1)
                                 Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
+                                // те же эффекты Fun, что у остальных иконок
+                                transform: [
+                                    Rotation {
+                                        origin.x: 9; origin.y: 9
+                                        angle: Settings.cfg.cookieBob ? Settings.bobAngle : 0
+                                    },
+                                    Translate { y: Settings.cfg.cookieBob ? Settings.bobY : 0 },
+                                    Scale {
+                                        origin.x: 9; origin.y: 9
+                                        xScale: Settings.cfg.cookieTween ? 1 + Settings.tweenS : 1
+                                        yScale: Settings.cfg.cookieTween ? 1 - Settings.tweenS * 0.8 : 1
+                                    }
+                                ]
                                 MouseArea {
                                     id: trayArea
                                     hoverEnabled: true
@@ -317,6 +337,10 @@ Scope {
                 color: "transparent"
                 exclusionMode: ExclusionMode.Ignore
                 mask: Region {}
+                // в оверлее niri рамка тоже плавно прячется
+                property real ovAlpha: Niri.overviewOpen ? 0 : 1
+                Behavior on ovAlpha { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                contentItem.opacity: ovAlpha
                 Rectangle {
                     anchors { fill: parent; margins: -60; leftMargin: -60 - Theme.frameW }
                     color: "transparent"

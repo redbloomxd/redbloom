@@ -272,3 +272,8 @@ blur {
     noise 0.03
     saturation 1.3
 }
+
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+}

@@ -116,7 +116,7 @@ FloatingWindow {
     })
     readonly property var funDefaults: ({
         spinning: false, spinSpeed: 1.0, spinMode: "spin", spinDir: 1, spinOnlyMusic: false, spinReact: false,
-        cookieLobes: 0, cookieWobble: 1.0, iconScale: 1.0
+        cookieLobes: 0, cookieWobble: 1.0, cookieReact: false, cookieReactAmount: 1.0, cookieBob: false, cookieBobAmount: 1.0, cookieTween: false, cookieTweenAmount: 1.0, cookieTweenText: false, cookieTweenAll: false, cookieTextAmount: 1.0, cookiePhonk: false, iconScale: 1.0
     })
     function setAll(o) { for (const k in o) if (Settings.cfg[k] !== o[k]) Settings.cfg[k] = o[k] }
     function applyPreset(p) {
@@ -710,11 +710,36 @@ FloatingWindow {
                                 onMoved: x => { const v = Math.round(x * 14); Settings.cfg.cookieLobes = v === 0 ? 0 : v + 2 }
                             }
                             Sld {
-                                last: true
                                 label: "Глубина волн"; shown: "\u00d7" + Settings.cfg.cookieWobble.toFixed(1)
                                 pos: Settings.cfg.cookieWobble / 3
                                 onMoved: x => Settings.cfg.cookieWobble = Math.round(x * 30) / 10
                             }
+                            Tgl { label: "Волны под звук и биты"; key: "cookieReact" }
+                            Sld {
+                                label: "Сила волн под звук"; shown: "\u00d7" + Settings.cfg.cookieReactAmount.toFixed(1)
+                                pos: Settings.cfg.cookieReactAmount / 2
+                                onMoved: x => Settings.cfg.cookieReactAmount = Math.round(x * 20) / 10
+                            }
+                            Tgl { label: "Качать головой под музыку"; key: "cookieBob" }
+                            Sld {
+                                label: "Сила качания"; shown: "\u00d7" + Settings.cfg.cookieBobAmount.toFixed(1)
+                                pos: Settings.cfg.cookieBobAmount / 3
+                                onMoved: x => Settings.cfg.cookieBobAmount = Math.round(x * 30) / 10
+                            }
+                            Tgl { label: "Твинслоп (резиновая растяжка на бит)"; key: "cookieTween" }
+                            Sld {
+                                label: "Сила растяжки"; shown: "\u00d7" + Settings.cfg.cookieTweenAmount.toFixed(1)
+                                pos: Settings.cfg.cookieTweenAmount / 3
+                                onMoved: x => Settings.cfg.cookieTweenAmount = Math.round(x * 30) / 10
+                            }
+                            Tgl { label: "Твинслоп: двигать весь текст"; key: "cookieTweenText" }
+                            Sld {
+                                label: "Сила эффекта на тексте"; shown: "\u00d7" + Settings.cfg.cookieTextAmount.toFixed(1)
+                                pos: Settings.cfg.cookieTextAmount / 2
+                                onMoved: x => Settings.cfg.cookieTextAmount = Math.round(x * 20) / 10
+                            }
+                            Tgl { label: "Твинслоп: все иконки в лаунчере"; key: "cookieTweenAll" }
+                            Tgl { last: true; label: "Фонк-режим (резкий удар на бит)"; key: "cookiePhonk" }
                         }
 
                         Header { text: "Иконки" }
@@ -729,6 +754,7 @@ FloatingWindow {
 
                         Flow {
                             Layout.fillWidth: true; spacing: 6
+                            Chip { label: "Твинслоп-режим"; onClicked: win.setAll({ cookieBob: true, cookieBobAmount: 1.5, cookieReact: true, cookieReactAmount: 1.5, cookieTween: true, cookieTweenAmount: 1.0, cookieTweenText: true, cookieTweenAll: true }) }
                             Chip { label: "Сбросить Fun"; onClicked: win.setAll(win.funDefaults) }
                         }
                     }

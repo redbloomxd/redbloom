@@ -55,6 +55,21 @@ Canvas {
     onHeightChanged: requestPaint()
     Component.onCompleted: requestPaint()
 
+    // «твинслоп» для текста: подпрыгивание, лёгкий наклон и растяжка на бит (включается в Fun)
+    readonly property bool fxOn: visible && Settings.cfg.cookieTweenText
+    transform: [
+        Rotation {
+            origin.x: c.width / 2; origin.y: c.height / 2
+            angle: (c.fxOn && Settings.cfg.cookieBob) ? Settings.bobAngle * 0.4 * Settings.cfg.cookieTextAmount : 0
+        },
+        Translate { y: (c.fxOn && Settings.cfg.cookieBob) ? Settings.bobY * Settings.cfg.cookieTextAmount : 0 },
+        Scale {
+            origin.x: c.width / 2; origin.y: c.height / 2
+            xScale: (c.fxOn && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 * Settings.cfg.cookieTextAmount : 1
+            yScale: (c.fxOn && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 * Settings.cfg.cookieTextAmount : 1
+        }
+    ]
+
     onPaint: {
         const g = getContext("2d")
         g.reset()

@@ -30,6 +30,21 @@ PanelWindow {
         border.color: Theme.hairline
     }
     component Dots: Text {
+        id: dt
+        // «твинслоп» для текста (Fun → двигать весь текст)
+        readonly property bool fxOn: visible && Settings.cfg.cookieTweenText
+        transform: [
+            Rotation {
+                origin.x: dt.width / 2; origin.y: dt.height / 2
+                angle: (dt.fxOn && Settings.cfg.cookieBob) ? Settings.bobAngle * 0.4 * Settings.cfg.cookieTextAmount : 0
+            },
+            Translate { y: (dt.fxOn && Settings.cfg.cookieBob) ? Settings.bobY * Settings.cfg.cookieTextAmount : 0 },
+            Scale {
+                origin.x: dt.width / 2; origin.y: dt.height / 2
+                xScale: (dt.fxOn && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 * Settings.cfg.cookieTextAmount : 1
+                yScale: (dt.fxOn && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 * Settings.cfg.cookieTextAmount : 1
+            }
+        ]
         font.family: "JetBrains Mono"
         font.weight: Font.Medium
         font.letterSpacing: 1.5

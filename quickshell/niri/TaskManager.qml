@@ -250,7 +250,18 @@ PopupPanel {
                 id: badge
                 x: 10; y: 10; width: 40; height: 40
                 Cookie { anchors.fill: parent; color: row.open ? Theme.accent : Theme.track; lobes: 8; depth: 0.08 }
-                IconImage { visible: row.icon !== ""; anchors.centerIn: parent; implicitSize: 24; source: row.icon }
+                IconImage {
+                    visible: row.icon !== ""; anchors.centerIn: parent; implicitSize: 24; source: row.icon
+                    transform: [
+                        Rotation { origin.x: 12; origin.y: 12; angle: Settings.cfg.cookieBob ? Settings.bobAngle : 0 },
+                        Translate { y: Settings.cfg.cookieBob ? Settings.bobY : 0 },
+                        Scale {
+                            origin.x: 12; origin.y: 12
+                            xScale: Settings.cfg.cookieTween ? 1 + Settings.tweenS : 1
+                            yScale: Settings.cfg.cookieTween ? 1 - Settings.tweenS * 0.8 : 1
+                        }
+                    ]
+                }
                 Txt { visible: row.icon === ""; anchors.centerIn: parent; text: row.name.charAt(0).toUpperCase(); color: row.open ? Theme.inkAccent : Theme.fg; font.pixelSize: 16; font.weight: Font.Black }
             }
             Column {
@@ -300,6 +311,20 @@ PopupPanel {
             Icon { glyph: "\uf002" }
             TextInput {
                 id: search
+                // «твинслоп» для текста (Fun → двигать весь текст)
+                readonly property bool fxOn: visible && Settings.cfg.cookieTweenText
+                transform: [
+                    Rotation {
+                        origin.x: search.width / 2; origin.y: search.height / 2
+                        angle: (search.fxOn && Settings.cfg.cookieBob) ? Settings.bobAngle * 0.4 * Settings.cfg.cookieTextAmount : 0
+                    },
+                    Translate { y: (search.fxOn && Settings.cfg.cookieBob) ? Settings.bobY * Settings.cfg.cookieTextAmount : 0 },
+                    Scale {
+                        origin.x: search.width / 2; origin.y: search.height / 2
+                        xScale: (search.fxOn && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 * Settings.cfg.cookieTextAmount : 1
+                        yScale: (search.fxOn && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 * Settings.cfg.cookieTextAmount : 1
+                    }
+                ]
                 Layout.fillWidth: true
                 color: Theme.fg
                 font.family: Theme.font

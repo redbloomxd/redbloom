@@ -9,6 +9,7 @@ Singleton {
     property string windowTitle: ""
     property string windowAppId: ""
     property string layoutName: ""
+    property bool overviewOpen: false
 
     Process {
         id: wsProc
@@ -40,7 +41,14 @@ Singleton {
     Process {
         running: true
         command: ["niri", "msg", "--json", "event-stream"]
-        stdout: SplitParser { onRead: data => debounce.restart() }
+        stdout: SplitParser {
+            onRead: data => {
+                if (data.indexOf("OverviewOpenedOrClosed") !== -1) {
+                    try { root.overviewOpen = !!JSON.parse(data).OverviewOpenedOrClosed.is_open } catch (e) {}
+                }
+                debounce.restart()
+            }
+        }
     }
     Timer { id: debounce; interval: 60; onTriggered: root.refresh() }
 

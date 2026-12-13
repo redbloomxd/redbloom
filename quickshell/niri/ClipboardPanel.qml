@@ -169,6 +169,20 @@ PanelWindow {
                     Icon { glyph: "\uf002"; color: Theme.inkAccentContainer }
                     TextInput {
                         id: input
+                        // «твинслоп» для текста (Fun → двигать весь текст)
+                        readonly property bool fxOn: visible && Settings.cfg.cookieTweenText
+                        transform: [
+                            Rotation {
+                                origin.x: input.width / 2; origin.y: input.height / 2
+                                angle: (input.fxOn && Settings.cfg.cookieBob) ? Settings.bobAngle * 0.4 * Settings.cfg.cookieTextAmount : 0
+                            },
+                            Translate { y: (input.fxOn && Settings.cfg.cookieBob) ? Settings.bobY * Settings.cfg.cookieTextAmount : 0 },
+                            Scale {
+                                origin.x: input.width / 2; origin.y: input.height / 2
+                                xScale: (input.fxOn && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 * Settings.cfg.cookieTextAmount : 1
+                                yScale: (input.fxOn && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 * Settings.cfg.cookieTextAmount : 1
+                            }
+                        ]
                         Layout.fillWidth: true
                         color: Theme.inkAccentContainer
                         font.family: Theme.font

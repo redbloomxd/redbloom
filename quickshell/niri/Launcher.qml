@@ -44,6 +44,20 @@ PanelWindow {
             Icon { id: lens; x: 24; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf002"; size: 20; color: Theme.inkAccentContainer }
             TextInput {
                 id: input
+                // «твинслоп» для текста (Fun → двигать весь текст)
+                readonly property bool fxOn: visible && Settings.cfg.cookieTweenText
+                transform: [
+                    Rotation {
+                        origin.x: input.width / 2; origin.y: input.height / 2
+                        angle: (input.fxOn && Settings.cfg.cookieBob) ? Settings.bobAngle * 0.4 * Settings.cfg.cookieTextAmount : 0
+                    },
+                    Translate { y: (input.fxOn && Settings.cfg.cookieBob) ? Settings.bobY * Settings.cfg.cookieTextAmount : 0 },
+                    Scale {
+                        origin.x: input.width / 2; origin.y: input.height / 2
+                        xScale: (input.fxOn && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 * Settings.cfg.cookieTextAmount : 1
+                        yScale: (input.fxOn && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 * Settings.cfg.cookieTextAmount : 1
+                    }
+                ]
                 anchors { left: lens.right; right: parent.right; leftMargin: 18; rightMargin: 22; verticalCenter: parent.verticalCenter }
                 color: Theme.inkAccentContainer
                 font.family: Theme.font
@@ -121,6 +135,19 @@ PanelWindow {
                         layer.enabled: Theme.nothing
                         layer.effect: MultiEffect { saturation: -1; contrast: 0.15 }
                         source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
+                        // те же эффекты Fun, что у иконок и печенек: кивок, подпрыгивание, резиновая растяжка
+                        transform: [
+                            Rotation {
+                                origin.x: 20; origin.y: 20
+                                angle: ((cell.current || Settings.cfg.cookieTweenAll) && Settings.cfg.cookieBob) ? Settings.bobAngle : 0
+                            },
+                            Translate { y: ((cell.current || Settings.cfg.cookieTweenAll) && Settings.cfg.cookieBob) ? Settings.bobY : 0 },
+                            Scale {
+                                origin.x: 20; origin.y: 20
+                                xScale: ((cell.current || Settings.cfg.cookieTweenAll) && Settings.cfg.cookieTween) ? 1 + Settings.tweenS : 1
+                                yScale: ((cell.current || Settings.cfg.cookieTweenAll) && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.8 : 1
+                            }
+                        ]
                     }
                 }
                 Txt {

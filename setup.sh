@@ -10,7 +10,7 @@ backup="$HOME/.config-backup-redbloom-$(date +%Y%m%d-%H%M%S)"
 echo ":: пакеты"
 mkdir -p "$HOME/.cache"
 sudo dnf install -y --skip-unavailable niri swaybg fish fastfetch grim wl-clipboard libnotify \
-    ImageMagick brightnessctl NetworkManager curl pipewire-utils pulseaudio-utils wireplumber \
+    ImageMagick brightnessctl wf-recorder NetworkManager curl pipewire-utils pulseaudio-utils wireplumber \
     python3-pip python3-pillow python3-gobject gstreamer1-plugins-good pipewire-gstreamer \
     firefox nautilus jetbrains-mono-fonts rsms-inter-fonts fontawesome-fonts-all
 pip install --user materialyoucolor
