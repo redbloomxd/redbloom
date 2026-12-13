@@ -11,6 +11,7 @@ Singleton {
     // ---------- состояние ----------
     property bool recording: false      // процесс записи жив (включая запуск)
     property bool live: false           // запись реально идёт
+    property bool processing: false     // склейка мониторов после остановки
     property int elapsed: 0
     property double t0: 0
     property string file: ""
@@ -43,14 +44,15 @@ Singleton {
     Timer { id: settle; interval: 450; onTriggered: root._fire() }
 
     // ---------- главное действие ----------
-    // kind: area | screen | window;  screen — ShellScreen; r = {x, y, w, h} (логические px экрана)
+    // kind: area | screen | window | all;  screen — ShellScreen; r = {x, y, w, h} (логические px экрана)
     function capture(kind, screen, r) {
         Ui.capturing = false
         const d = Settings.cfg.capDelay
         if (rec) {
             if (recording || kind === "window") return
             const crop = kind === "area" ? [r.x, r.y, r.w, r.h].join(",") : ""
-            _later(d, () => root._start(screen.name, crop))
+            const out = kind === "all" ? "all" : screen.name
+            _later(d, () => root._start(out, crop))
         } else {
             _later(d, () => root._shot(kind, screen, r))
         }
@@ -62,7 +64,7 @@ Singleton {
         const f = home + "/Pictures/Screenshots/" + name
         const sel = kind === "area"
             ? ["-g", (screen.x + r.x) + "," + (screen.y + r.y) + " " + r.w + "x" + r.h]
-            : ["-o", screen.name]
+            : (kind === "all" ? [] : ["-o", screen.name])   // без -o grim снимает все мониторы одной картинкой
         // сохранить, положить в буфер, показать уведомление
         const sh = "f=\"$1\"; shift; mkdir -p \"$(dirname \"$f\")\" && grim \"$@\" \"$f\" && wl-copy -t image/png < \"$f\" && notify-send -a \"" + I18n.t("Скриншот") + "\" -i \"$f\" \"" + I18n.t("Скриншот сохранён") + "\" \"$f\""
         Quickshell.execDetached(["sh", "-c", sh, "_", f].concat(sel))
@@ -76,7 +78,7 @@ Singleton {
     }
 
     function stop() {
-        if (!recording) return
+        if (!recording || processing) return
         rec_.signal(2)          // SIGINT: скрипт корректно закрывает файл
         killer.restart()
     }
@@ -87,7 +89,7 @@ Singleton {
         const cmd = ["python3", Quickshell.shellPath("scripts/record.py"), out, file]
         if (crop) cmd.push("--crop", crop)
         if (Settings.cfg.capAudio) cmd.push("--audio")
-        _saved = false; _err = ""; elapsed = 0; live = false
+        _saved = false; _err = ""; elapsed = 0; live = false; processing = false
         rec_.command = cmd
         recording = true
         rec_.running = true
@@ -95,13 +97,18 @@ Singleton {
 
     function _line(l) {
         if (l.startsWith("started")) { live = true; t0 = Date.now() }
+        else if (l === "processing") {
+            processing = true; live = false
+            killer.stop()       // склейка длинной записи занимает дольше 15 с
+            Quickshell.execDetached(["notify-send", "-a", I18n.t("Запись экрана"), I18n.t("Склеиваю экраны…")])
+        }
         else if (l.startsWith("saved ")) { file = l.slice(6).trim(); _saved = true }
         else if (l.startsWith("error ")) { _err = l.slice(6).trim() }
     }
     function _done() {
         killer.stop()
         const ok = _saved
-        recording = false; live = false
+        recording = false; live = false; processing = false
         if (ok) Quickshell.execDetached(["notify-send", "-a", I18n.t("Запись экрана"), "-i", "video-x-generic", I18n.t("Запись сохранена"), file])
         else Quickshell.execDetached(["notify-send", "-a", I18n.t("Запись экрана"), "-u", "critical", I18n.t("Запись не удалась"), _err || I18n.t("см. ~/.cache/niri-record.log")])
     }

@@ -29,6 +29,7 @@ Scope {
         function power(): void { Ui.toggle("power") }
         function settings(): void { Ui.toggle("settings") }
         function capture(): void { if (Cap.recording) Cap.stop(); else Ui.capturing = !Ui.capturing }
+        function captureall(): void { Cap.capture("all", null, null) }
         function record(): void { Cap.recordFocused() }
         function stoprecord(): void { Cap.stop() }
         function cancelcapture(): void { Cap.cancel() }

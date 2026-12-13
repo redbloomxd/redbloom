@@ -13,7 +13,7 @@ FloatingWindow {
     color: Theme.solid
 
     onVisibleChanged: {
-        if (visible) Wall.refresh()
+        if (visible) { Wall.refresh(); Monitors.refresh() }
         else if (Ui.panel === "settings") Ui.close()
     }
     onClosed: if (Ui.panel === "settings") Ui.close()
@@ -25,7 +25,8 @@ FloatingWindow {
         { glyph: "\uf0c9", label: I18n.t("Панель") },
         { glyph: "\uf1de", label: I18n.t("Внешний вид") },
         { glyph: "\uf1fc", label: I18n.t("Стиль") },
-        { glyph: "\uf118", label: "Fun" }
+        { glyph: "\uf118", label: "Fun" },
+        { glyph: "\uf108", label: I18n.t("Мониторы") }
     ]
     readonly property var mods: [
         [I18n.t("Воркспейсы"), "showWorkspaces"], [I18n.t("Название окна"), "showWindow"],
@@ -743,6 +744,193 @@ FloatingWindow {
                             Tgl { label: "GPU"; key: "deskGpu" }
                             Tgl { last: true; label: "RAM"; key: "deskRam" }
                         }
+                    }
+
+                    // ===== мониторы =====
+                    Page {
+                        id: monPage
+                        current: win.tab === 5
+                        onCurrentChanged: if (current) Monitors.refresh()
+                        Layout.fillWidth: true
+                        readonly property var mon: Monitors.current
+                        readonly property var log: mon ? mon.logical : null
+
+                        // схема: мониторы можно перетаскивать, они прилипают друг к другу
+                        Rectangle {
+                            id: map
+                            Layout.fillWidth: true
+                            implicitHeight: 250
+                            radius: 36
+                            color: Theme.card
+                            readonly property var on: Monitors.outputs.filter(o => o.logical)
+                            readonly property real minX: on.length ? Math.min(...on.map(o => o.logical.x)) : 0
+                            readonly property real minY: on.length ? Math.min(...on.map(o => o.logical.y)) : 0
+                            readonly property real bw: on.length ? Math.max(...on.map(o => o.logical.x + o.logical.width)) - minX : 1
+                            readonly property real bh: on.length ? Math.max(...on.map(o => o.logical.y + o.logical.height)) - minY : 1
+                            readonly property real k: Math.min((width - 80) / bw, (height - 60) / bh)
+                            readonly property real ox: (width - bw * k) / 2
+                            readonly property real oy: (height - bh * k) / 2
+
+                            function drop(name, px, py) {
+                                const me = on.find(o => o.name === name).logical
+                                const rest = on.filter(o => o.name !== name)
+                                const x = (px - ox) / k + minX, y = (py - oy) / k + minY
+                                const w = me.width, h = me.height
+                                const near = (v, a, b) => Math.abs(v - a) < 120 ? a : (Math.abs(v - b) < 120 ? b : v)
+                                let best = null, dist = Infinity
+                                for (const other of rest) {
+                                    const r = other.logical
+                                    const cy = Math.max(r.y - h + 1, Math.min(r.y + r.height - 1, near(y, r.y, r.y + r.height - h)))
+                                    const cx = Math.max(r.x - w + 1, Math.min(r.x + r.width - 1, near(x, r.x, r.x + r.width - w)))
+                                    for (const c of [[r.x + r.width, cy], [r.x - w, cy], [cx, r.y + r.height], [cx, r.y - h]]) {
+                                        const hit = rest.some(q => c[0] < q.logical.x + q.logical.width && c[0] + w > q.logical.x
+                                                                && c[1] < q.logical.y + q.logical.height && c[1] + h > q.logical.y)
+                                        const d = Math.hypot(c[0] - x, c[1] - y)
+                                        if (!hit && d < dist) { dist = d; best = c }
+                                    }
+                                }
+                                if (!best) { Monitors.refresh(); return }
+                                Monitors.place(rest.map(o => ({ name: o.name, x: o.logical.x, y: o.logical.y }))
+                                                   .concat([{ name: name, x: best[0], y: best[1] }]))
+                            }
+
+                            Repeater {
+                                model: map.on
+                                delegate: Rectangle {
+                                    id: scr
+                                    required property var modelData
+                                    readonly property bool sel: Monitors.current && Monitors.current.name === modelData.name
+                                    x: map.ox + (modelData.logical.x - map.minX) * map.k
+                                    y: map.oy + (modelData.logical.y - map.minY) * map.k
+                                    width: modelData.logical.width * map.k - 3
+                                    height: modelData.logical.height * map.k - 3
+                                    radius: 14
+                                    z: sm.drag.active ? 2 : 1
+                                    color: sel ? Theme.accent : Theme.accentContainer
+                                    Column {
+                                        anchors.centerIn: parent
+                                        Txt { anchors.horizontalCenter: parent.horizontalCenter; text: scr.modelData.name; font.weight: Font.Black; color: scr.sel ? Theme.inkAccent : Theme.inkAccentContainer }
+                                        Txt { anchors.horizontalCenter: parent.horizontalCenter; text: scr.modelData.logical.width + "×" + scr.modelData.logical.height; font.pixelSize: 11; color: scr.sel ? Theme.inkAccent : Theme.inkAccentContainer }
+                                    }
+                                    MouseArea {
+                                        id: sm
+                                        anchors.fill: parent
+                                        cursorShape: Qt.SizeAllCursor
+                                        drag.target: scr
+                                        drag.threshold: 6
+                                        preventStealing: true
+                                        property bool moved: false
+                                        onPressed: { moved = false; Monitors.selected = scr.modelData.name }
+                                        onPositionChanged: if (drag.active) moved = true
+                                        onReleased: if (moved) map.drop(scr.modelData.name, scr.x, scr.y)
+                                    }
+                                }
+                            }
+                        }
+
+                        Flow {
+                            Layout.fillWidth: true; spacing: 6
+                            Repeater {
+                                model: Monitors.outputs
+                                delegate: Chip {
+                                    required property var modelData
+                                    label: modelData.name + (modelData.logical ? "" : " · " + I18n.t("выкл"))
+                                    on: monPage.mon !== null && monPage.mon.name === modelData.name
+                                    onClicked: Monitors.selected = modelData.name
+                                }
+                            }
+                        }
+
+                        Sec {
+                            visible: monPage.mon !== null
+                            Group {
+                                first: true; last: true
+                                implicitHeight: 64
+                                RowLayout {
+                                    anchors { fill: parent; leftMargin: 22; rightMargin: 16 }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true; spacing: 0
+                                        Txt { text: I18n.t("Включён"); font.pixelSize: 14; font.weight: Font.DemiBold }
+                                        Txt {
+                                            Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.dim
+                                            text: !monPage.mon ? "" : (monPage.mon.make === "Unknown" ? I18n.t("Виртуальный (телефон или планшет)") : monPage.mon.make + " " + monPage.mon.model)
+                                        }
+                                    }
+                                    Toggle { checked: monPage.log !== null; onToggled: v => Monitors.setOn(monPage.mon, v) }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            visible: Monitors.revertLeft > 0
+                            Layout.fillWidth: true
+                            implicitHeight: 64; radius: 24
+                            color: Theme.tertiaryContainer
+                            RowLayout {
+                                anchors { fill: parent; leftMargin: 22; rightMargin: 10 }
+                                spacing: 6
+                                Txt { Layout.fillWidth: true; text: I18n.t("Оставить? Откат через ") + Monitors.revertLeft; color: Theme.inkTertiaryContainer; font.weight: Font.Bold }
+                                Chip { label: I18n.t("Оставить"); onClicked: Monitors.keep() }
+                                Chip { label: I18n.t("Вернуть"); onClicked: Monitors.revert() }
+                            }
+                        }
+
+                        Header { visible: monPage.log !== null; text: I18n.t("Разрешение и частота") }
+                        Flow {
+                            visible: monPage.log !== null
+                            Layout.fillWidth: true; spacing: 6
+                            Repeater {
+                                // у настоящих мониторов режимы из EDID, у виртуальных — проверенные пресеты
+                                model: !monPage.mon ? [] : (monPage.mon.make === "Unknown"
+                                    ? Object.keys(Monitors.presets).map(k => ({ width: +k.split("x")[0], height: +k.split("x")[1], refresh_rate: 60000, custom: true }))
+                                    : monPage.mon.modes.filter(m => m.width >= 1280))
+                                delegate: Chip {
+                                    required property var modelData
+                                    readonly property var cur: monPage.mon && monPage.mon.current_mode !== null ? monPage.mon.modes[monPage.mon.current_mode] : null
+                                    label: modelData.width + "×" + modelData.height + (modelData.custom ? "" : " · " + Math.round(modelData.refresh_rate / 1000) + " Hz")
+                                    on: cur !== null && cur.width === modelData.width && cur.height === modelData.height
+                                        && (modelData.custom === true || cur.refresh_rate === modelData.refresh_rate)
+                                    onClicked: if (!on) Monitors.setMode(monPage.mon, modelData, modelData.custom === true)
+                                }
+                            }
+                        }
+
+                        Header { visible: monPage.log !== null; text: I18n.t("Масштаб") }
+                        Flow {
+                            visible: monPage.log !== null
+                            Layout.fillWidth: true; spacing: 6
+                            Repeater {
+                                model: [0.75, 1, 1.25, 1.5, 1.75, 2]
+                                delegate: Chip {
+                                    required property real modelData
+                                    label: Math.round(modelData * 100) + "%"
+                                    on: monPage.log !== null && Math.abs(monPage.log.scale - modelData) < 0.01
+                                    onClicked: Monitors.setScale(monPage.mon, modelData)
+                                }
+                            }
+                        }
+
+                        Header { visible: monPage.log !== null; text: I18n.t("Поворот") }
+                        Flow {
+                            visible: monPage.log !== null
+                            Layout.fillWidth: true; spacing: 6
+                            Repeater {
+                                model: [["0°", "normal"], ["90°", "90"], ["180°", "180"], ["270°", "270"]]
+                                delegate: Chip {
+                                    required property var modelData
+                                    label: modelData[0]
+                                    on: monPage.log !== null && monPage.log.transform.toLowerCase() === modelData[1]
+                                    onClicked: Monitors.setTransform(monPage.mon, modelData[1])
+                                }
+                            }
+                        }
+
+                        Flow {
+                            Layout.fillWidth: true; Layout.topMargin: 12; spacing: 6
+                            Chip { label: I18n.t("Сохранить навсегда"); onClicked: { Monitors.keep(); Monitors.save() } }
+                            Chip { label: I18n.t("Обновить список"); onClicked: Monitors.refresh() }
+                        }
+                        Txt { visible: Monitors.status !== ""; Layout.fillWidth: true; Layout.leftMargin: 12; wrapMode: Text.Wrap; color: Theme.dim; text: Monitors.status }
                     }
 
                     // ===== fun =====

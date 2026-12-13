@@ -50,6 +50,7 @@ Variants {
                     if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { Cap.stop(); Ui.capturing = false }
                 }
                 else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_S) Cap.capture("screen", pw.screen, null)
+                else if (e.key === Qt.Key_A) Cap.capture("all", pw.screen, null)
                 else if (e.key === Qt.Key_W && !rec) Cap.capture("window", pw.screen, null)
                 else if (e.key === Qt.Key_Tab || e.key === Qt.Key_M) Cap.toggleMode()
                 else if (e.key === Qt.Key_D) cycleDelay()
@@ -235,6 +236,7 @@ Variants {
                     Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 30; color: Qt.alpha(Theme.fg, 0.12) }
 
                     TBtn { glyph: "\uf065"; label: I18n.t("Весь экран"); onClicked: Cap.capture("screen", pw.screen, null) }
+                    TBtn { glyph: "\uf108"; label: I18n.t("Все экраны"); onClicked: Cap.capture("all", pw.screen, null) }
                     TBtn { glyph: "\uf2d0"; label: I18n.t("Окно"); enabled: !ui.rec; onClicked: Cap.capture("window", pw.screen, null) }
 
                     Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 30; color: Qt.alpha(Theme.fg, 0.12) }

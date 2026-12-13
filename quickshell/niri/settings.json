@@ -9,7 +9,7 @@
     "borders": "auto",
     "capAudio": true,
     "capDelay": 0,
-    "capMode": "shot",
+    "capMode": "rec",
     "cardRadius": -1,
     "clock24": true,
     "clockBlink": true,
