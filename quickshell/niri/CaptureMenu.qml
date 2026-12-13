@@ -202,22 +202,6 @@ Variants {
                 }
             }
 
-            // ---------- подсказка сверху ----------
-            Rectangle {
-                visible: !Cap.recording && !ui.dragging
-                anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 56 }
-                height: 44; radius: 22
-                width: hint.implicitWidth + 44
-                color: Theme.solid
-                border.width: 1; border.color: Qt.alpha(Theme.fg, 0.1)
-                Txt {
-                    id: hint
-                    anchors.centerIn: parent
-                    font.pixelSize: 14
-                    text: (ui.rec ? I18n.t("Выдели область для записи") : I18n.t("Выдели область для снимка")) + I18n.t("   ·   Enter — весь экран   ·   Esc — отмена")
-                }
-            }
-
             // ---------- нижняя панель ----------
             Rectangle {
                 id: bar

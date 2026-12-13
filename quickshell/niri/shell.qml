@@ -32,8 +32,6 @@ Scope {
         function record(): void { Cap.recordFocused() }
         function stoprecord(): void { Cap.stop() }
         function cancelcapture(): void { Cap.cancel() }
-        function modetoggle(): void { Cap.toggleMode() }
-        function captest(mode: string, kind: string): void { Settings.cfg.capMode = mode; Cap.capture(kind, Quickshell.screens[0], { x: 100, y: 100, w: 401, h: 301 }) }
         function dashboard(): void { Ui.toggle("dashboard") }
         function calendar(): void { Ui.toggle("dashboard") }
         function close(): void { Ui.capturing = false; Ui.close() }

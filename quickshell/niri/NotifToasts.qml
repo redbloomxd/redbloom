@@ -10,7 +10,7 @@ PanelWindow {
     readonly property bool atTop: pos[0] === "t"
     readonly property bool atLeft: pos[1] === "l"
     anchors { top: tw.atTop; bottom: !tw.atTop; left: tw.atLeft; right: !tw.atLeft }
-    margins { bottom: Theme.frameW + 8; right: Theme.frameW + 8; top: Theme.topH + Theme.frameW + 8; left: Theme.barW + 8 }
+    margins { bottom: Theme.insB + 8; right: Theme.insR + 8; top: Theme.insT + 8; left: Theme.insL + 8 }
     implicitWidth: Settings.cfg.toastWidth
     implicitHeight: Math.max(1, col.implicitHeight)
     visible: Notifs.server.trackedNotifications.values.length > 0

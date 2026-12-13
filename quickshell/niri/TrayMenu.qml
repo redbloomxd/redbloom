@@ -22,8 +22,9 @@ PopupWindow {
         appear.restart()
     }
 
-    anchor.edges: Theme.vertical ? Edges.Right : Edges.Bottom
-    anchor.gravity: Theme.vertical ? Edges.Right : Edges.Bottom
+    // меню раскрывается от бара внутрь экрана
+    anchor.edges: Theme.side === "left" ? Edges.Right : (Theme.side === "right" ? Edges.Left : (Theme.side === "top" ? Edges.Bottom : Edges.Top))
+    anchor.gravity: Theme.side === "left" ? Edges.Right : (Theme.side === "right" ? Edges.Left : (Theme.side === "top" ? Edges.Bottom : Edges.Top))
     grabFocus: true                       // клик мимо закрывает меню
     onVisibleChanged: if (!visible) path = []
     implicitWidth: 260

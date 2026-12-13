@@ -45,6 +45,7 @@
     "dotShape": "round",
     "dotSpacing": 11,
     "dynamicColors": true,
+    "frameSide": "top",
     "frameThickness": 10,
     "gridAlpha": 1,
     "gridStep": 12,

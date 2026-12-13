@@ -9,6 +9,6 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
-    mask: Region { x: Theme.barW; y: Theme.topH; width: Math.max(1, win.width - Theme.barW); height: Math.max(1, win.height - Theme.topH) }
+    mask: Region { x: Theme.barL; y: Theme.barT; width: Math.max(1, win.width - Theme.barL - Theme.barR); height: Math.max(1, win.height - Theme.barT - Theme.barB) }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: Ui.close() }
 }

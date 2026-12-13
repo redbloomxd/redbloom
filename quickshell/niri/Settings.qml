@@ -134,6 +134,7 @@ Singleton {
             property bool autoRestartApps: false // перезапускать приложения после смены цветов
             property string variant: "tonalspot"
             property string barStyle: "top"
+            property string frameSide: "left"    // сторона бара в стиле «рамка»: left | right | top | bottom
             property string wallpaper: ""
             property string accent: "#c4b5fd"
             property real barOpacity: 0.96

@@ -14,14 +14,20 @@ PanelWindow {
 
     // окно живёт, пока играет анимация закрытия
     visible: shown || box.opacity > 0.01
-    readonly property bool side: Theme.vertical && edge === "right"
+    // edge "right" — у «хвоста» бара (там, где статистика), "top" — сверху по центру
+    readonly property bool atEnd: edge === "right"
     anchors {
-        left: win.side
-        bottom: win.side
-        right: !Theme.vertical && win.edge === "right"
-        top: win.edge === "top" || (!Theme.vertical && win.edge === "right")
+        left: win.atEnd && Theme.side === "left"
+        right: win.atEnd && Theme.side !== "left"
+        bottom: win.atEnd && Theme.side !== "top"
+        top: win.edge === "top" || (win.atEnd && Theme.side === "top")
     }
-    margins { left: Theme.barW + 6; bottom: Theme.frameW + 6; right: 8; top: Theme.vertical ? Theme.frameW + 6 : Theme.topH + 2 }
+    margins {
+        left: Theme.insL + 6
+        right: Theme.insR + (Theme.vertical ? 6 : 8)
+        bottom: Theme.insB + (Theme.side === "bottom" ? 2 : 6)
+        top: Theme.insT + (Theme.side === "top" ? 2 : 6)
+    }
     implicitWidth: pw
     implicitHeight: box.height
     color: "transparent"
@@ -41,7 +47,7 @@ PanelWindow {
 
         opacity: win.shown ? 1 : 0
         scale: win.shown ? 1 : Theme.popFrom
-        transformOrigin: win.side ? Item.BottomLeft : (win.edge === "right" ? Item.TopRight : Item.Top)
+        transformOrigin: win.edge !== "right" ? Item.Top : (Theme.side === "left" ? Item.BottomLeft : (Theme.side === "top" ? Item.TopRight : Item.BottomRight))
         transform: Translate {
             y: win.shown ? 0 : (Theme.nothing ? -10 : -28)
             Behavior on y { NumberAnimation { duration: Theme.popMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }

@@ -109,8 +109,22 @@ Singleton {
     readonly property var spring: nothing ? [0.16, 1.0, 0.3, 1.0, 1, 1] : [0.38, 1.21, 0.22, 1.0, 1, 1]
     readonly property string style: Settings.cfg.barStyle
     readonly property bool framed: style === "frame"
-    readonly property bool vertical: style !== "top"
-    readonly property int barW: style === "left" ? Settings.cfg.barSize + 6 : (framed ? Settings.cfg.barSize : 0)
-    readonly property int topH: vertical ? 0 : Settings.cfg.barSize
+    // сторона бара: в стилях «top» и «left» фиксирована, в «рамке» выбирается в настройках
+    readonly property string side: style === "top" ? "top" : (style === "left" ? "left" : Settings.cfg.frameSide)
+    readonly property bool vertical: side === "left" || side === "right"
     readonly property int frameW: framed ? Settings.cfg.frameThickness : 0
+    readonly property int barThick: style === "left" ? Settings.cfg.barSize + 6 : Settings.cfg.barSize
+    // толщина бара у каждого края (0, если бар не с этой стороны)
+    readonly property int barL: side === "left" ? barThick : 0
+    readonly property int barR: side === "right" ? barThick : 0
+    readonly property int barT: side === "top" ? barThick : 0
+    readonly property int barB: side === "bottom" ? barThick : 0
+    // сколько занято у каждого края: бар или тонкая рамка
+    readonly property int insL: side === "left" ? barThick : frameW
+    readonly property int insR: side === "right" ? barThick : frameW
+    readonly property int insT: side === "top" ? barThick : frameW
+    readonly property int insB: side === "bottom" ? barThick : frameW
+    // старые имена
+    readonly property int barW: barL
+    readonly property int topH: barT
 }

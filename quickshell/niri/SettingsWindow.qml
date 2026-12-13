@@ -476,20 +476,30 @@ FloatingWindow {
                                         border.width: st.modelData[0] === "frame" ? 4 : 2
                                         border.color: Qt.alpha(st.ink, 0.6)
                                         Rectangle {
-                                            visible: st.modelData[0] === "top"
-                                            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 6 }
-                                            height: 9; radius: 4.5; color: st.ink
-                                        }
-                                        Rectangle {
-                                            visible: st.modelData[0] !== "top"
-                                            anchors { top: parent.top; left: parent.left; bottom: parent.bottom; margins: st.modelData[0] === "left" ? 6 : 0 }
-                                            width: 12; radius: 6; color: st.ink
+                                            readonly property string sd: st.modelData[0] === "frame" ? Settings.cfg.frameSide : st.modelData[0]
+                                            readonly property bool v: sd === "left" || sd === "right"
+                                            readonly property real mg: st.modelData[0] === "frame" ? 0 : 6
+                                            x: sd === "right" ? parent.width - width - mg : mg
+                                            y: sd === "bottom" ? parent.height - height - mg : mg
+                                            width: v ? 12 : parent.width - 2 * mg
+                                            height: v ? parent.height - 2 * mg : 9
+                                            radius: v ? 6 : 4.5
+                                            color: st.ink
+                                            Behavior on x { Spring {} }
+                                            Behavior on y { Spring {} }
                                         }
                                     }
                                     Txt { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 16 } text: st.modelData[1]; color: st.ink; font.pixelSize: 14; font.weight: Font.Black }
                                     MouseArea { id: stm; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Settings.cfg.barStyle = st.modelData[0] }
                                 }
                             }
+                        }
+
+                        Header { visible: Settings.cfg.barStyle === "frame"; text: I18n.t("Сторона бара") }
+                        Opt {
+                            visible: Settings.cfg.barStyle === "frame"
+                            key: "frameSide"
+                            options: [[I18n.t("Слева"), "left"], [I18n.t("Справа"), "right"], [I18n.t("Сверху"), "top"], [I18n.t("Снизу"), "bottom"]]
                         }
 
                         Header { text: I18n.t("Что показывать") }

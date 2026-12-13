@@ -17,9 +17,14 @@ Scope {
             id: win
             required property var modelData
             screen: modelData
-            anchors { top: true; left: true; right: !Theme.vertical; bottom: Theme.vertical }
-            implicitWidth: Theme.vertical ? Theme.barW : 0
-            implicitHeight: Theme.vertical ? 0 : Theme.topH
+            anchors {
+                top: Theme.side !== "bottom"
+                bottom: Theme.side !== "top"
+                left: Theme.side !== "right"
+                right: Theme.side !== "left"
+            }
+            implicitWidth: Theme.vertical ? Theme.barThick : 0
+            implicitHeight: Theme.vertical ? 0 : Theme.barThick
             color: "transparent"
 
             // в оверлее niri бар плавно прячется и не ловит мышь
@@ -325,15 +330,17 @@ Scope {
         Scope {
             id: fr
             required property var modelData
-            Spacer { screen: fr.modelData; anchors { top: true; left: true; right: true } }
-            Spacer { screen: fr.modelData; anchors { bottom: true; left: true; right: true } }
-            Spacer { screen: fr.modelData; anchors { right: true; top: true; bottom: true } }
+            // тонкие полосы рамки — у трёх краёв, где нет бара
+            Spacer { screen: fr.modelData; visible: Theme.side !== "top"; anchors { top: true; left: true; right: true } }
+            Spacer { screen: fr.modelData; visible: Theme.side !== "bottom"; anchors { bottom: true; left: true; right: true } }
+            Spacer { screen: fr.modelData; visible: Theme.side !== "left"; anchors { left: true; top: true; bottom: true } }
+            Spacer { screen: fr.modelData; visible: Theme.side !== "right"; anchors { right: true; top: true; bottom: true } }
 
             // сама рамка со скруглёнными внутренними углами, клики проходят насквозь
             PanelWindow {
                 screen: fr.modelData
                 anchors { top: true; bottom: true; left: true; right: true }
-                margins { left: Theme.barW }
+                margins { left: Theme.barL; right: Theme.barR; top: Theme.barT; bottom: Theme.barB }
                 color: "transparent"
                 exclusionMode: ExclusionMode.Ignore
                 mask: Region {}
@@ -342,7 +349,13 @@ Scope {
                 Behavior on ovAlpha { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 contentItem.opacity: ovAlpha
                 Rectangle {
-                    anchors { fill: parent; margins: -60; leftMargin: -60 - Theme.frameW }
+                    anchors {
+                        fill: parent
+                        leftMargin: -60 - (Theme.side === "left" ? Theme.frameW : 0)
+                        rightMargin: -60 - (Theme.side === "right" ? Theme.frameW : 0)
+                        topMargin: -60 - (Theme.side === "top" ? Theme.frameW : 0)
+                        bottomMargin: -60 - (Theme.side === "bottom" ? Theme.frameW : 0)
+                    }
                     color: "transparent"
                     border.width: 60 + Theme.frameW
                     border.color: Theme.frame

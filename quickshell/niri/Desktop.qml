@@ -17,7 +17,7 @@ PanelWindow {
     readonly property int m: Settings.cfg.deskMargin
 
     anchors { top: win.atTop; bottom: !win.atTop; left: win.atLeft; right: !win.atLeft }
-    margins { top: Theme.topH + win.m; bottom: Theme.frameW + win.m; left: Theme.barW + win.m; right: Theme.frameW + win.m }
+    margins { top: Theme.insT + win.m; bottom: Theme.insB + win.m; left: Theme.insL + win.m; right: Theme.insR + win.m }
     implicitWidth: Math.ceil(360 * sc)
     implicitHeight: Math.max(1, Math.ceil(content.height * sc))
     color: "transparent"
