@@ -88,6 +88,10 @@ Singleton {
     readonly property string font: Settings.cfg.uiFont !== "" ? Settings.cfg.uiFont : (nothing ? "JetBrains Mono" : "Inter")
     readonly property bool nothing: Settings.cfg.uiTheme === "nothing"
     onNothingChanged: Wall.theme(nothing ? "nothing" : "material")
+    // акцент или тон Nothing поменялись: перекрасить и приложения
+    readonly property string nKey: Settings.cfg.nothingAccent + "|" + Settings.cfg.nothingTone
+    onNKeyChanged: if (nothing) recolorApps.restart()
+    Timer { id: recolorApps; interval: 500; onTriggered: Wall.recolor(Settings.cfg.variant) }
     readonly property string headFont: Settings.cfg.uiFont !== "" ? Settings.cfg.uiFont : (nothing ? "JetBrains Mono" : "Inter Display")
     readonly property var headAxes: ({})
     readonly property int radius: Settings.cfg.barRadius

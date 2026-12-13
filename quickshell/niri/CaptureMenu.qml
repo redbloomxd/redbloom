@@ -214,7 +214,7 @@ Variants {
                     id: hint
                     anchors.centerIn: parent
                     font.pixelSize: 14
-                    text: (ui.rec ? "Выдели область для записи" : "Выдели область для снимка") + "   ·   Enter — весь экран   ·   Esc — отмена"
+                    text: (ui.rec ? I18n.t("Выдели область для записи") : I18n.t("Выдели область для снимка")) + I18n.t("   ·   Enter — весь экран   ·   Esc — отмена")
                 }
             }
 
@@ -235,14 +235,14 @@ Variants {
                     spacing: 14
 
                     Txt {
-                        text: "Скриншот"; font.pixelSize: 15
+                        text: I18n.t("Скриншот"); font.pixelSize: 15
                         color: !ui.rec ? Theme.fg : Theme.dim
                         font.weight: !ui.rec ? Font.DemiBold : Font.Normal
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (ui.rec) Cap.toggleMode() }
                     }
                     ModeSwitch { rec: ui.rec; onFlipped: Cap.toggleMode() }
                     Txt {
-                        text: "Запись"; font.pixelSize: 15
+                        text: I18n.t("Запись"); font.pixelSize: 15
                         color: ui.rec ? Theme.fg : Theme.dim
                         font.weight: ui.rec ? Font.DemiBold : Font.Normal
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (!ui.rec) Cap.toggleMode() }
@@ -250,20 +250,20 @@ Variants {
 
                     Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 30; color: Qt.alpha(Theme.fg, 0.12) }
 
-                    TBtn { glyph: "\uf065"; label: "Весь экран"; onClicked: Cap.capture("screen", pw.screen, null) }
-                    TBtn { glyph: "\uf2d0"; label: "Окно"; enabled: !ui.rec; onClicked: Cap.capture("window", pw.screen, null) }
+                    TBtn { glyph: "\uf065"; label: I18n.t("Весь экран"); onClicked: Cap.capture("screen", pw.screen, null) }
+                    TBtn { glyph: "\uf2d0"; label: I18n.t("Окно"); enabled: !ui.rec; onClicked: Cap.capture("window", pw.screen, null) }
 
                     Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 30; color: Qt.alpha(Theme.fg, 0.12) }
 
                     TBtn {
                         glyph: "\uf017"
-                        label: Settings.cfg.capDelay === 0 ? "Без задержки" : Settings.cfg.capDelay + " с"
+                        label: Settings.cfg.capDelay === 0 ? I18n.t("Без задержки") : Settings.cfg.capDelay + I18n.t(" с")
                         onClicked: ui.cycleDelay()
                     }
                     RowLayout {
                         visible: ui.rec
                         spacing: 10
-                        Txt { text: "Звук"; font.pixelSize: 14 }
+                        Txt { text: I18n.t("Звук"); font.pixelSize: 14 }
                         M3Switch { checked: Settings.cfg.capAudio; onFlipped: Settings.cfg.capAudio = !Settings.cfg.capAudio }
                     }
 
@@ -291,7 +291,7 @@ Variants {
                     spacing: 16
                     Rectangle { Layout.preferredWidth: 12; Layout.preferredHeight: 12; radius: 6; color: Theme.danger }
                     Txt { text: Cap.fmt(Cap.elapsed); font.pixelSize: 24; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
-                    TBtn { glyph: "\uf04d"; label: "Остановить"; onClicked: { Cap.stop(); Ui.capturing = false } }
+                    TBtn { glyph: "\uf04d"; label: I18n.t("Остановить"); onClicked: { Cap.stop(); Ui.capturing = false } }
                 }
             }
         }

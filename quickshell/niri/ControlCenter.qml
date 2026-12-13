@@ -54,7 +54,7 @@ PopupPanel {
         Layout.leftMargin: 8; Layout.topMargin: 6
     }
 
-    Txt { text: "Управление"; font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 26; font.weight: Font.Black; Layout.leftMargin: 8 }
+    Txt { text: I18n.t("Управление"); font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 26; font.weight: Font.Black; Layout.leftMargin: 8 }
 
     GridLayout {
         Layout.fillWidth: true
@@ -63,27 +63,27 @@ PopupPanel {
         columnSpacing: 8
 
         Tile {
-            glyph: Audio.volGlyph; title: "Звук"
-            sub: Audio.muted ? "Выключен" : Math.round(Audio.vol * 100) + "%"
+            glyph: Audio.volGlyph; title: I18n.t("Звук")
+            sub: Audio.muted ? I18n.t("Выключен") : Math.round(Audio.vol * 100) + "%"
             on: !Audio.muted
             onClicked: Audio.toggleMute()
         }
         Tile {
-            glyph: Audio.micMuted ? "\uf131" : "\uf130"; title: "Микрофон"
-            sub: Audio.micMuted ? "Выключен" : "Включён"
+            glyph: Audio.micMuted ? "\uf131" : "\uf130"; title: I18n.t("Микрофон")
+            sub: Audio.micMuted ? I18n.t("Выключен") : I18n.t("Включён")
             on: !Audio.micMuted
             onClicked: Audio.toggleMic()
         }
         Tile {
-            glyph: "\uf186"; title: "Не беспокоить"
-            sub: Notifs.dnd ? "Включено" : "Выключено"
+            glyph: "\uf186"; title: I18n.t("Не беспокоить")
+            sub: Notifs.dnd ? I18n.t("Включено") : I18n.t("Выключено")
             on: Notifs.dnd
             onClicked: Notifs.dnd = !Notifs.dnd
         }
         Tile {
             glyph: Net.ethUp ? "\uf796" : "\uf1eb"
             title: Net.ethUp ? "Ethernet" : "Wi-Fi"
-            sub: Net.ethUp ? Net.ethName : (Net.wifiName !== "" ? Net.wifiName : "Нет подключения")
+            sub: Net.ethUp ? Net.ethName : (Net.wifiName !== "" ? Net.wifiName : I18n.t("Нет подключения"))
             on: Net.ethUp || Net.wifiEnabled
             onClicked: if (!Net.ethUp && Net.hasWifi) { Net.setWifi(!Net.wifiEnabled); wifiRefresh.restart() }
         }
@@ -91,7 +91,7 @@ PopupPanel {
             visible: Bluetooth.defaultAdapter !== null
             glyph: "\uf293"; brand: true; title: "Bluetooth"
             on: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
-            sub: on ? "Включён" : "Выключен"
+            sub: on ? I18n.t("Включён") : I18n.t("Выключен")
             onClicked: if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
         }
     }
@@ -119,7 +119,7 @@ PopupPanel {
         Slider { Layout.fillWidth: true; value: Brightness.value; onMoved: v => Brightness.set(v) }
     }
 
-    Header { text: "Устройство вывода" }
+    Header { text: I18n.t("Устройство вывода") }
     Repeater {
         model: Audio.sinks
         delegate: ListRow {
@@ -132,7 +132,7 @@ PopupPanel {
         }
     }
 
-    Header { text: "Сети Wi-Fi"; visible: Net.hasWifi && Net.wifiEnabled }
+    Header { text: I18n.t("Сети Wi-Fi"); visible: Net.hasWifi && Net.wifiEnabled }
     Repeater {
         model: Net.hasWifi && Net.wifiEnabled ? Net.wifiList : []
         delegate: ListRow {
@@ -146,7 +146,7 @@ PopupPanel {
         }
     }
 
-    Header { text: "Устройства Bluetooth"; visible: Bluetooth.defaultAdapter !== null && Bluetooth.defaultAdapter.enabled }
+    Header { text: I18n.t("Устройства Bluetooth"); visible: Bluetooth.defaultAdapter !== null && Bluetooth.defaultAdapter.enabled }
     Repeater {
         model: Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled ? Bluetooth.devices : null
         delegate: ListRow {
@@ -156,7 +156,7 @@ PopupPanel {
             onClicked: { if (modelData.connected) modelData.disconnect(); else modelData.connect() }
             Icon { glyph: "\uf293"; brand: true; color: modelData.connected ? Theme.accent : Theme.dim }
             Txt { text: modelData.name || modelData.address; Layout.fillWidth: true; elide: Text.ElideRight }
-            Txt { text: modelData.connected ? "подключено" : ""; color: Theme.dim; font.pixelSize: 12 }
+            Txt { text: modelData.connected ? I18n.t("подключено") : ""; color: Theme.dim; font.pixelSize: 12 }
         }
     }
 }

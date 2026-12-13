@@ -85,7 +85,7 @@ PopupWindow {
 
             Row_ {
                 visible: menu.path.length > 1
-                label: "\u2190 Назад"
+                label: I18n.t("\u2190 Назад")
                 onPicked: menu.path = menu.path.slice(0, -1)
             }
             Repeater {

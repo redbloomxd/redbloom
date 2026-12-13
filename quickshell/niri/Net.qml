@@ -11,7 +11,7 @@ Singleton {
     property bool wifiEnabled: false
     property string wifiName: ""
     property var wifiList: []
-    readonly property string summary: ethUp ? "Ethernet" : (wifiName !== "" ? wifiName : "Нет сети")
+    readonly property string summary: ethUp ? "Ethernet" : (wifiName !== "" ? wifiName : I18n.t("Нет сети"))
 
     Process {
         id: devProc

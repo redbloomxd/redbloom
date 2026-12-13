@@ -2,6 +2,8 @@
 """Список процессов для диспетчера задач: одна JSON-строка каждые 2 секунды."""
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 
@@ -61,11 +63,77 @@ def meminfo():
     return m
 
 
+def spawn(cmd):
+    try:
+        return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    except OSError:
+        return None
+
+
+def output(p):
+    if p is None:
+        return ""
+    try:
+        return p.communicate(timeout=4)[0]
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.communicate()
+        return ""
+
+
+def gpu_usage(text):
+    """pid -> [загрузка GPU %, видеопамять в байтах] из nvidia-smi pmon."""
+    out, cols = {}, []
+    for line in text.splitlines():
+        f = line.split()
+        if line.startswith("#"):
+            if "pid" in f:
+                cols = f[1:]
+            continue
+        try:
+            row = dict(zip(cols, f))
+            u = out.setdefault(int(row["pid"]), [0, 0])
+            u[0] += int(row["sm"]) if row.get("sm", "-").isdigit() else 0
+            u[1] += int(row["fb"]) * 1048576 if row.get("fb", "-").isdigit() else 0
+        except (KeyError, ValueError):
+            continue
+    return out
+
+
+def sockets(text):
+    """(адрес, адрес) -> (pid, всего байт) по TCP из ss -tinpH."""
+    out, key, pid = {}, None, None
+    for line in text.splitlines():
+        if not line[:1].isspace():
+            f = line.split()
+            m = re.search(r"pid=(\d+)", line)
+            key, pid = None, None
+            if m and len(f) > 4 and not f[4].startswith(("127.", "[::1]")):
+                key, pid = (f[3], f[4]), int(m.group(1))
+        elif key:
+            total = sum(int(n) for n in re.findall(r"bytes_(?:acked|received):(\d+)", line))
+            out[key] = (pid, total)
+    return out
+
+
+SS = ["ss", "-tinpH"]
+PMON = ["nvidia-smi", "pmon", "-c", "1", "-s", "um"]
+
+
 def main():
     prev, t0, delay = scan(), time.monotonic(), 0.4
+    socks, s0 = sockets(output(spawn(SS))), time.monotonic()
     while True:
+        pmon = spawn(PMON)  # сам замер идёт около секунды, параллельно паузе
         time.sleep(delay)
         delay = 2
+        gpu = gpu_usage(output(pmon))
+        now, s1 = sockets(output(spawn(SS))), time.monotonic()
+        net = {}
+        for key, (pid, total) in now.items():
+            old = socks.get(key)
+            net[pid] = net.get(pid, 0) + max(0, total - (old[1] if old else 0)) / (s1 - s0)
+        socks, s0 = now, s1
         cur, t1 = scan(), time.monotonic()
         groups = {}
         for pid, (name, ticks, mem, own, start) in cur.items():
@@ -73,9 +141,13 @@ def main():
             used = ticks - old[1] if old and old[4] == start else 0
             cpu = 100 * used / HZ / (t1 - t0) / NCPU
             key = f"{name}|{int(own)}"
-            g = groups.setdefault(key, {"key": key, "name": name, "own": own, "cpu": 0, "mem": 0, "count": 0, "pids": []})
+            g = groups.setdefault(key, {"key": key, "name": name, "own": own, "cpu": 0, "mem": 0, "gpu": 0, "vram": 0, "net": 0, "count": 0, "pids": []})
             g["cpu"] += cpu
             g["mem"] += mem
+            used_gpu = gpu.get(pid, (0, 0))
+            g["gpu"] += used_gpu[0]
+            g["vram"] += used_gpu[1]
+            g["net"] += net.get(pid, 0)
             g["count"] += 1
             g["pids"].append(pid)
         for g in groups.values():

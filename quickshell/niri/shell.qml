@@ -16,6 +16,8 @@ Scope {
     ClipboardPanel {}
     CaptureMenu {}
     TaskManager {}
+    LayoutPicker {}
+    Osk {}
 
     IpcHandler {
         target: "shell"

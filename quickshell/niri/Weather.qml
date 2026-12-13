@@ -8,7 +8,9 @@ Singleton {
     id: root
     property bool ok: false
     property string temp: "--"
-    property string desc: ""
+    property string descRu: ""
+    property string descEn: ""
+    readonly property string desc: I18n.en ? descEn : descRu
     property string city: ""
     property string glyph: "\uf0c2"
     property double last: 0
@@ -38,8 +40,9 @@ Singleton {
                 try {
                     const j = JSON.parse(text)
                     const c = j.current_condition[0]
-                    root.temp = c.temp_C
-                    root.desc = (c.lang_ru && c.lang_ru[0]) ? c.lang_ru[0].value : c.weatherDesc[0].value
+                    root.temp = String(Number(c.temp_C) || 0)   // "-0" -> "0"
+                    root.descEn = c.weatherDesc[0].value
+                    root.descRu = (c.lang_ru && c.lang_ru[0]) ? c.lang_ru[0].value : root.descEn
                     root.city = j.nearest_area && j.nearest_area[0] ? j.nearest_area[0].areaName[0].value : ""
                     root.glyph = root.codeGlyph(parseInt(c.weatherCode))
                     root.ok = true

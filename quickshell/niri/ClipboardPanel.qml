@@ -32,7 +32,7 @@ PanelWindow {
     function pick(i) {
         if (i >= 0 && i < results.length) { Clipboard.copy(results[i]); Ui.close() }
     }
-    function preview(t) { return Clipboard.isImage(t) ? "Картинка" : t.replace(/\s+/g, " ").trim() }
+    function preview(t) { return Clipboard.isImage(t) ? I18n.t("Картинка") : t.replace(/\s+/g, " ").trim() }
 
     Rectangle {
         id: box
@@ -71,8 +71,8 @@ PanelWindow {
                 Layout.leftMargin: 6
                 spacing: 10
                 Icon { glyph: "\uf328"; color: Theme.accent }
-                Txt { text: "Буфер обмена"; font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 22; font.weight: Font.Black; Layout.fillWidth: true }
-                Txt { text: Clipboard.history.length > 0 ? Clipboard.history.length + " шт." : ""; color: Theme.dim; font.pixelSize: 12 }
+                Txt { text: I18n.t("Буфер обмена"); font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 22; font.weight: Font.Black; Layout.fillWidth: true }
+                Txt { text: Clipboard.history.length > 0 ? Clipboard.history.length + I18n.t(" шт.") : ""; color: Theme.dim; font.pixelSize: 12 }
                 Btn {
                     size: 28; glyph: "\uf1f8"; tint: Theme.danger
                     visible: Clipboard.history.length > 0
@@ -151,7 +151,7 @@ PanelWindow {
 
             Txt {
                 visible: win.results.length === 0
-                text: Clipboard.history.length === 0 ? "Пока пусто. Скопируйте что-нибудь" : "Ничего не найдено"
+                text: Clipboard.history.length === 0 ? I18n.t("Пока пусто. Скопируйте что-нибудь") : I18n.t("Ничего не найдено")
                 color: Theme.dim
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8; Layout.bottomMargin: 8
@@ -203,12 +203,12 @@ PanelWindow {
                         }
                         Text {
                             visible: input.text === ""
-                            text: "Поиск по истории..."
+                            text: I18n.t("Поиск по истории...")
                             color: Qt.alpha(Theme.inkAccentContainer, 0.65)
                             font: input.font
                         }
                     }
-                    Txt { text: "Ctrl+Del удалить"; color: Qt.alpha(Theme.inkAccentContainer, 0.55); font.pixelSize: 11 }
+                    Txt { text: I18n.t("Ctrl+Del удалить"); color: Qt.alpha(Theme.inkAccentContainer, 0.55); font.pixelSize: 11 }
                 }
             }
         }

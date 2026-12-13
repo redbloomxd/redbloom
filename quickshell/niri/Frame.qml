@@ -188,7 +188,7 @@ Scope {
                     DotText { visible: Theme.matrix && Theme.vertical; padY: 3; pixelSize: 30; text: Qt.formatDateTime(Clock.date, "mm"); color: Theme.danger }
                     Txt { visible: !Theme.matrix; textFormat: Theme.nothing && !Theme.vertical ? Text.StyledText : Text.PlainText; text: Theme.nothing && !Theme.vertical ? Qt.formatDateTime(Clock.date, Theme.hh) + "<font color='" + Theme.danger + "'>:</font>" + Qt.formatDateTime(Clock.date, "mm") : Qt.formatDateTime(Clock.date, Theme.vertical ? Theme.hh : Theme.hhmm); color: Theme.inkAccentContainer; font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: Theme.nothing ? 24 : 17; font.weight: Font.Black; onTextChanged: tick.restart(); NumberAnimation on scale { id: tick; from: 1.3; to: 1; duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
                     Txt { visible: Theme.vertical && !Theme.matrix; text: Qt.formatDateTime(Clock.date, "mm"); font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: Theme.nothing ? 24 : 17; font.weight: Font.Black; color: Theme.nothing ? Theme.danger : Theme.accent }
-                    Txt { visible: !Theme.vertical; text: Qt.locale("ru_RU").toString(Clock.date, "ddd, d MMM"); color: Theme.nothing ? Theme.dim : Theme.inkAccentContainer; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: Theme.nothing ? 11 : 13; font.weight: Font.Bold }
+                    Txt { visible: !Theme.vertical; text: I18n.locale.toString(Clock.date, "ddd, d MMM"); color: Theme.nothing ? Theme.dim : Theme.inkAccentContainer; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: Theme.nothing ? 11 : 13; font.weight: Font.Bold }
                 }
 
                 // ---- конец ----
@@ -199,17 +199,17 @@ Scope {
                     Chip {
                         visible: Settings.cfg.showStats
                         clickable: true
-                        bg: Theme.tertiaryContainer
+                        bg: Theme.accentSoft
                         onClicked: Ui.toggle("tasks")
-                        Icon { visible: !Theme.nothing; glyph: "\uf2db"; color: Theme.inkTertiaryContainer }
+                        Icon { visible: !Theme.nothing; glyph: "\uf2db"; color: Theme.inkAccentSoft }
                         Txt { visible: Theme.nothing; text: "CPU"; color: Theme.dim; font.pixelSize: 10 }
-                        Txt { text: Stats.cpu + "%"; color: Theme.inkTertiaryContainer; font.weight: Font.Bold; font.family: Theme.nothing ? Theme.headFont : Theme.font; font.variableAxes: Theme.nothing ? Theme.headAxes : ({}); font.pixelSize: Theme.nothing ? 17 : (Theme.vertical ? 11 : 13) }
-                        Icon { visible: !Theme.nothing; glyph: "\uf390"; color: Theme.inkTertiaryContainer }
+                        Txt { text: Stats.cpu + "%"; color: Theme.inkAccentSoft; font.weight: Font.Bold; font.family: Theme.nothing ? Theme.headFont : Theme.font; font.variableAxes: Theme.nothing ? Theme.headAxes : ({}); font.pixelSize: Theme.nothing ? 17 : (Theme.vertical ? 11 : 13) }
+                        Icon { visible: !Theme.nothing; glyph: "\uf390"; color: Theme.inkAccentSoft }
                         Txt { visible: Theme.nothing; text: "GPU"; color: Theme.dim; font.pixelSize: 10 }
-                        Txt { text: Stats.gpuUtil + "%"; color: Theme.inkTertiaryContainer; font.weight: Font.Bold; font.family: Theme.nothing ? Theme.headFont : Theme.font; font.variableAxes: Theme.nothing ? Theme.headAxes : ({}); font.pixelSize: Theme.nothing ? 17 : (Theme.vertical ? 11 : 13) }
-                        Icon { visible: !Theme.nothing; glyph: "\uf538"; color: Theme.inkTertiaryContainer }
+                        Txt { text: Stats.gpuUtil + "%"; color: Theme.inkAccentSoft; font.weight: Font.Bold; font.family: Theme.nothing ? Theme.headFont : Theme.font; font.variableAxes: Theme.nothing ? Theme.headAxes : ({}); font.pixelSize: Theme.nothing ? 17 : (Theme.vertical ? 11 : 13) }
+                        Icon { visible: !Theme.nothing; glyph: "\uf538"; color: Theme.inkAccentSoft }
                         Txt { visible: Theme.nothing; text: "RAM"; color: Theme.dim; font.pixelSize: 10 }
-                        Txt { text: Stats.ram + "%"; color: Theme.inkTertiaryContainer; font.weight: Font.Bold; font.family: Theme.nothing ? Theme.headFont : Theme.font; font.variableAxes: Theme.nothing ? Theme.headAxes : ({}); font.pixelSize: Theme.nothing ? 17 : (Theme.vertical ? 11 : 13) }
+                        Txt { text: Stats.ram + "%"; color: Theme.inkAccentSoft; font.weight: Font.Bold; font.family: Theme.nothing ? Theme.headFont : Theme.font; font.variableAxes: Theme.nothing ? Theme.headAxes : ({}); font.pixelSize: Theme.nothing ? 17 : (Theme.vertical ? 11 : 13) }
                     }
                     Chip {
                         visible: Settings.cfg.showLayout

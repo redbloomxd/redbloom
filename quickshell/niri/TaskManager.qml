@@ -13,7 +13,7 @@ PopupPanel {
     pw: 440
     WlrLayershell.keyboardFocus: shown && !Ui.capturing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    property string sortBy: "cpu"        // cpu | mem | name
+    property string sortBy: "cpu"        // cpu | mem | gpu | net | name
     property string query: ""
     property string selected: ""
     property bool allUsers: false
@@ -30,15 +30,20 @@ PopupPanel {
     onAllUsersChanged: { selected = ""; sync(true) }
 
     function size(b) {
-        if (b >= 1073741824) return (b / 1073741824).toFixed(1) + " ГБ"
-        return Math.round(b / 1048576) + " МБ"
+        if (b >= 1073741824) return (b / 1073741824).toFixed(1) + I18n.t(" ГБ")
+        return Math.round(b / 1048576) + I18n.t(" МБ")
+    }
+
+    function rate(b) {
+        if (b >= 1048576) return (b / 1048576).toFixed(1) + I18n.t(" МБ/с")
+        return Math.round(b / 1024) + I18n.t(" КБ/с")
     }
 
     // обновляем модель на месте, чтобы строки не пересоздавались и плавно менялись местами
     function sync(reorder) {
         const q = query.toLowerCase().trim()
         const list = info.procs.filter(p => (allUsers || p.own) && (q === "" || p.name.toLowerCase().includes(q) || p.pids.split(" ").includes(q)))
-        list.sort((a, b) => sortBy === "name" ? a.name.localeCompare(b.name) : (b[sortBy] - a[sortBy]) || a.name.localeCompare(b.name))
+        list.sort((a, b) => sortBy === "name" ? a.name.localeCompare(b.name) : (b[sortBy] - a[sortBy]) || (sortBy === "gpu" ? b.vram - a.vram : 0) || a.name.localeCompare(b.name))
 
         const keys = {}
         list.forEach(p => keys[p.key] = p)
@@ -142,7 +147,7 @@ PopupPanel {
         property color ink: Theme.fg
         signal clicked()
         implicitHeight: 40
-        implicitWidth: pl.implicitWidth + 32
+        implicitWidth: pl.implicitWidth + 24
         radius: pm.pressed ? 8 : (on ? height / 2 : 12)
         color: on ? Theme.accent : (pm.containsMouse ? Qt.tint(bg, Qt.alpha(Theme.fg, 0.1)) : bg)
         Behavior on radius { NumberAnimation { duration: 340; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
@@ -156,7 +161,7 @@ PopupPanel {
         Layout.fillWidth: true
         Layout.leftMargin: 6
         spacing: 10
-        Txt { text: "Задачи"; font.family: Theme.headFont; font.pixelSize: 28; font.weight: Font.Black; Layout.fillWidth: true }
+        Txt { text: I18n.t("Задачи"); font.family: Theme.headFont; font.pixelSize: 28; font.weight: Font.Black; Layout.fillWidth: true }
         Txt {
             visible: win.info.swapTotal > 0
             text: "swap " + win.size(win.info.swapUsed) + " / " + win.size(win.info.swapTotal)
@@ -176,8 +181,9 @@ PopupPanel {
         }
         Gauge {
             label: "GPU"; value: Stats.gpuUtil; live: win.shown
-            sub: Stats.vramTotal > 0 ? Stats.gpuTemp + " °C · " + (Stats.vramUsed / 1024).toFixed(1) + " ГБ" : "нет данных"
+            sub: Stats.vramTotal > 0 ? Stats.gpuTemp + " °C · " + (Stats.vramUsed / 1024).toFixed(1) + I18n.t(" ГБ") : I18n.t("нет данных")
             color: Theme.tertiaryContainer; ink: Theme.inkTertiaryContainer
+            onClicked: win.sortBy = "gpu"
         }
         Gauge {
             label: "RAM"; value: Stats.ram; live: win.shown
@@ -192,10 +198,12 @@ PopupPanel {
         Layout.fillWidth: true
         spacing: 4
         Pill { label: "CPU"; on: win.sortBy === "cpu"; onClicked: win.sortBy = "cpu" }
-        Pill { label: "Память"; on: win.sortBy === "mem"; onClicked: win.sortBy = "mem" }
-        Pill { label: "Имя"; on: win.sortBy === "name"; onClicked: win.sortBy = "name" }
+        Pill { label: I18n.t("Память"); on: win.sortBy === "mem"; onClicked: win.sortBy = "mem" }
+        Pill { label: "GPU"; on: win.sortBy === "gpu"; onClicked: win.sortBy = "gpu" }
+        Pill { label: I18n.t("Сеть"); on: win.sortBy === "net"; onClicked: win.sortBy = "net" }
+        Pill { label: I18n.t("Имя"); on: win.sortBy === "name"; onClicked: win.sortBy = "name" }
         Item { Layout.fillWidth: true }
-        Pill { label: "Все"; on: win.allUsers; onClicked: win.allUsers = !win.allUsers }
+        Pill { label: I18n.t("Все"); on: win.allUsers; onClicked: win.allUsers = !win.allUsers }
     }
 
     // ---------- процессы ----------
@@ -226,6 +234,9 @@ PopupPanel {
             required property int count
             required property real cpu
             required property real mem
+            required property real gpu
+            required property real vram
+            required property real net
             readonly property bool open: win.selected === key
             readonly property var entry: DesktopEntries.heuristicLookup(name)
             readonly property string icon: Quickshell.iconPath(entry && entry.icon ? entry.icon : name, true)
@@ -268,14 +279,14 @@ PopupPanel {
                 anchors { left: badge.right; leftMargin: 12; right: stats.left; rightMargin: 8; verticalCenter: badge.verticalCenter }
                 spacing: 2
                 Txt { width: parent.width; elide: Text.ElideRight; text: row.name; font.weight: Font.Bold; font.pixelSize: 14 }
-                Txt { width: parent.width; elide: Text.ElideRight; color: Theme.dim; font.pixelSize: 11; text: row.count > 1 ? "процессов: " + row.count : "PID " + row.pids }
+                Txt { width: parent.width; elide: Text.ElideRight; color: Theme.dim; font.pixelSize: 11; text: row.count > 1 ? I18n.t("процессов: ") + row.count : "PID " + row.pids }
             }
             Column {
                 id: stats
                 anchors { right: parent.right; rightMargin: 14; verticalCenter: badge.verticalCenter }
                 spacing: 2
-                Txt { anchors.right: parent.right; text: win.sortBy === "mem" ? win.size(row.mem) : row.cpu.toFixed(1) + "%"; color: Theme.accent; font.weight: Font.Black; font.pixelSize: 14 }
-                Txt { anchors.right: parent.right; text: win.sortBy === "mem" ? row.cpu.toFixed(1) + "%" : win.size(row.mem); color: Theme.dim; font.pixelSize: 11 }
+                Txt { anchors.right: parent.right; text: win.sortBy === "mem" ? win.size(row.mem) : win.sortBy === "gpu" ? Math.round(row.gpu) + "%" : win.sortBy === "net" ? win.rate(row.net) : row.cpu.toFixed(1) + "%"; color: Theme.accent; font.weight: Font.Black; font.pixelSize: 14 }
+                Txt { anchors.right: parent.right; text: win.sortBy === "gpu" ? win.size(row.vram) : (win.sortBy === "mem" || win.sortBy === "net") ? row.cpu.toFixed(1) + "%" : win.size(row.mem); color: Theme.dim; font.pixelSize: 11 }
             }
 
             RowLayout {
@@ -291,10 +302,10 @@ PopupPanel {
                     elide: Text.ElideRight
                     color: row.critical ? Theme.danger : Theme.dim
                     font.pixelSize: 11
-                    text: !row.own ? "Чужой процесс: нет прав" : (row.critical ? "Осторожно: закроет сеанс" : "")
+                    text: !row.own ? I18n.t("Чужой процесс: нет прав") : (row.critical ? I18n.t("Осторожно: закроет сеанс") : "")
                 }
-                Pill { visible: row.own; label: "Завершить"; onClicked: win.signalGroup(row.pids, "TERM") }
-                Pill { visible: row.own; label: "Убить"; bg: Theme.danger; ink: Theme.solid; onClicked: win.signalGroup(row.pids, "KILL") }
+                Pill { visible: row.own; label: I18n.t("Завершить"); onClicked: win.signalGroup(row.pids, "TERM") }
+                Pill { visible: row.own; label: I18n.t("Убить"); bg: Theme.danger; ink: Theme.solid; onClicked: win.signalGroup(row.pids, "KILL") }
             }
         }
     }
@@ -332,7 +343,7 @@ PopupPanel {
                 selectByMouse: true
                 onTextChanged: win.query = text
                 Keys.onEscapePressed: Ui.close()
-                Text { visible: search.text === ""; text: "Имя или PID..."; color: Theme.dim; font: search.font }
+                Text { visible: search.text === ""; text: I18n.t("Имя или PID..."); color: Theme.dim; font: search.font }
             }
         }
     }

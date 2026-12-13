@@ -9,7 +9,7 @@ PopupPanel {
     RowLayout {
         Layout.fillWidth: true
         spacing: 10
-        Txt { text: "Уведомления"; font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.weight: Font.Black; font.pixelSize: 24; Layout.fillWidth: true }
+        Txt { text: I18n.t("Уведомления"); font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.weight: Font.Black; font.pixelSize: 24; Layout.fillWidth: true }
         Icon { glyph: "\uf186"; color: Notifs.dnd ? Theme.accent : Theme.dim }
         Toggle { checked: Notifs.dnd; onToggled: v => Notifs.dnd = v }
         Icon {
@@ -17,8 +17,8 @@ PopupPanel {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.clear() }
         }
     }
-    Txt { visible: Notifs.dnd; text: "Не беспокоить: всплывающие окна выключены"; color: Theme.dim; font.pixelSize: 12 }
-    Txt { visible: Notifs.history.length === 0; text: "Пока пусто"; color: Theme.dim; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 10; Layout.bottomMargin: 10 }
+    Txt { visible: Notifs.dnd; text: I18n.t("Не беспокоить: всплывающие окна выключены"); color: Theme.dim; font.pixelSize: 12 }
+    Txt { visible: Notifs.history.length === 0; text: I18n.t("Пока пусто"); color: Theme.dim; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 10; Layout.bottomMargin: 10 }
 
     Repeater {
         model: Notifs.history.slice(0, 8)

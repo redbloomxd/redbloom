@@ -11,12 +11,28 @@ except Exception:
     cfg = {}
 
 if cfg.get("uiTheme") == "nothing":
-    accent = cfg.get("nothingAccent", "#d71921")
+    # в приложениях акцент монохромный: белый на тёмном, чёрный на светлом (красный остаётся только в шелле)
+    light_tone = cfg.get("nothingTone") == "white"
+    accent = "#111113" if light_tone else "#f2f2f2"
     c.update({"surface": "#000000", "on_surface": "#ffffff", "on_surface_variant": "#b0b0b4",
-              "primary": accent, "on_primary": "#ffffff", "primary_container": "#2c2c2e",
+              "primary": accent, "on_primary": "#ffffff" if light_tone else "#000000", "primary_container": "#2c2c2e",
               "surface_container_low": "#0b0b0c", "surface_container": "#111112",
               "surface_container_high": "#1c1c1e", "surface_container_highest": "#2c2c2e",
               "outline": "#6e6e73", "source": accent})
+    ink = "#0a0a0b" if light_tone else "#ffffff"
+    soft = "#dcdce1" if light_tone else "#2c2c2e"
+    c.update({"on_primary_container": ink, "secondary": "#55555b" if light_tone else "#c7c7cc",
+              "secondary_container": soft, "on_secondary_container": ink, "tertiary": accent,
+              "tertiary_container": "#55555b" if light_tone else "#d1d1d6",
+              "on_tertiary_container": "#ffffff" if light_tone else "#000000", "outline_variant": soft})
+    tone_name = cfg.get("nothingTone", "black")
+    if tone_name == "graphite":
+        c.update({"surface": "#111113", "surface_container_low": "#161618", "surface_container": "#1c1c1f",
+                  "surface_container_high": "#2c2c30", "surface_container_highest": "#38383d"})
+    elif tone_name == "white":
+        c.update({"surface": "#f6f6f8", "on_surface": "#0a0a0b", "on_surface_variant": "#55555b",
+                  "primary_container": "#dcdce1", "surface_container_low": "#ffffff", "surface_container": "#ececf0",
+                  "surface_container_high": "#ffffff", "surface_container_highest": "#dcdce1", "outline": "#8a8a90"})
 
 def rgb(h):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
@@ -30,6 +46,8 @@ def ansi(deg, light):
     # обычный цвет терминала, чуть подтянутый к цвету обоев, чтобы красный остался красным
     h = deg / 360
     d = ((src_h - h + 0.5) % 1) - 0.5
+    if cfg.get("uiTheme") == "nothing" and cfg.get("nothingTone") == "white":
+        light -= 0.36  # на светлом фоне цвета терминала темнее
     return tone(h + d * 0.12 * (src_s > 0.1), light, 0.72)
 
 hues = [355, 110, 42, 215, 300, 180]   # red green yellow blue magenta cyan
@@ -210,6 +228,57 @@ content = CSS_MARK + """
 }
 """ % c
 
+# Nothing в Firefox: моноширинный шрифт, контрастная активная вкладка, точки на новой вкладке
+if cfg.get("uiTheme") == "nothing":
+    chrome += """
+#navigator-toolbox, #sidebar-main, panel { font-family: "JetBrains Mono", monospace !important; }
+.tab-background[selected], .tab-background[multiselected] { background: %(primary)s !important; }
+.tabbrowser-tab[selected] .tab-content, .tabbrowser-tab[selected] .tab-close-button { color: %(on_primary)s !important; fill: %(on_primary)s !important; }
+#urlbar-background, .urlbar-background { border: 1px solid %(outline)s !important; }
+""" % c
+    content += """
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
+  :root, body {
+    --color-accent-primary: %(primary)s !important;
+    --color-accent-primary-hover: %(on_surface_variant)s !important;
+    --color-accent-primary-active: %(on_surface_variant)s !important;
+    --button-background-color-primary: %(primary)s !important;
+    --button-background-color-primary-hover: %(on_surface_variant)s !important;
+    --button-text-color-primary: %(on_primary)s !important;
+    --link-color: %(on_surface)s !important;
+    --newtab-primary-element-text-color: %(on_primary)s !important;
+    font-family: "JetBrains Mono", monospace !important;
+  }
+  body { background-image: radial-gradient(%(surface_container_highest)s 1.2px, transparent 1.6px) !important; background-size: 16px 16px !important; }
+  img, .icon-wrapper, .logo-and-wordmark .logo { filter: grayscale(1) !important; }
+}
+""" % c
+
+# Material You в Firefox: чистые тональные слои без грязного смешивания, акцент на вкладке и кнопках
+if cfg.get("uiTheme") != "nothing":
+    chrome += """
+#navigator-toolbox, #TabsToolbar, #titlebar { background-color: %(surface)s !important; }
+#nav-bar, #PersonalToolbar, #sidebar-main, #sidebar-box { background-color: %(surface_container)s !important; }
+#urlbar-background, .urlbar-background { background-color: %(surface_container_highest)s !important; }
+.tab-background[selected], .tab-background[multiselected] { background: %(primary_container)s !important; }
+.tabbrowser-tab[selected] .tab-content, .tabbrowser-tab[selected] .tab-close-button { color: %(on_primary_container)s !important; fill: %(on_primary_container)s !important; }
+#nav-bar .toolbarbutton-icon { fill: %(primary)s !important; }
+""" % c
+    content += """
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
+  :root, body {
+    --color-accent-primary: %(primary)s !important;
+    --color-accent-primary-hover: %(primary_container)s !important;
+    --button-background-color-primary: %(primary)s !important;
+    --button-background-color-primary-hover: %(primary_container)s !important;
+    --button-text-color-primary: %(on_primary)s !important;
+    --newtab-primary-element-text-color: %(on_primary)s !important;
+    --newtab-background-color-secondary: %(surface_container_high)s !important;
+    --link-color: %(primary)s !important;
+  }
+}
+""" % c
+
 def ours(path):
     return not os.path.exists(path) or open(path).read().startswith(CSS_MARK)
 
@@ -255,3 +324,7 @@ spice = home + "/.spicetify/spicetify"
 conf = home + "/.config/spicetify/config-xpui.ini"
 if os.path.exists(spice) and os.path.exists(conf) and "= MaterialYou" in open(conf).read():
     subprocess.run([spice, "-q", "-n", "refresh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+
+# открытые приложения перезапускаются сами, если их тема изменилась
+subprocess.Popen(["python3", os.path.join(base, "scripts", "reload_apps.py")], start_new_session=True,
+                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

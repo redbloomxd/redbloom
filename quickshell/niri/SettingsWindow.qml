@@ -7,7 +7,7 @@ import QtQuick.Layouts
 FloatingWindow {
     id: win
     visible: Ui.panel === "settings"
-    title: "Настройки"
+    title: I18n.t("Настройки")
     implicitWidth: 940
     implicitHeight: 660
     color: Theme.solid
@@ -21,29 +21,29 @@ FloatingWindow {
     property int tab: 0
 
     readonly property var tabs: [
-        { glyph: "\uf53f", label: "Цвета и обои" },
-        { glyph: "\uf0c9", label: "Панель" },
-        { glyph: "\uf1de", label: "Внешний вид" },
-        { glyph: "\uf1fc", label: "Стиль" },
+        { glyph: "\uf53f", label: I18n.t("Цвета и обои") },
+        { glyph: "\uf0c9", label: I18n.t("Панель") },
+        { glyph: "\uf1de", label: I18n.t("Внешний вид") },
+        { glyph: "\uf1fc", label: I18n.t("Стиль") },
         { glyph: "\uf118", label: "Fun" }
     ]
     readonly property var mods: [
-        ["Воркспейсы", "showWorkspaces"], ["Название окна", "showWindow"],
-        ["Медиаплеер", "showMedia"], ["CPU / GPU / RAM", "showStats"],
-        ["Трей", "showTray"], ["Раскладка", "showLayout"],
-        ["Сеть", "showNetwork"], ["Bluetooth", "showBluetooth"],
-        ["Громкость", "showVolume"], ["Уведомления", "showNotifs"],
-        ["Часы", "showClock"], ["Кнопка настроек", "showSettings"],
-        ["Кнопка питания", "showPower"], ["Кнопка скриншота и записи", "showCapture"]
+        [I18n.t("Воркспейсы"), "showWorkspaces"], [I18n.t("Название окна"), "showWindow"],
+        [I18n.t("Медиаплеер"), "showMedia"], ["CPU / GPU / RAM", "showStats"],
+        [I18n.t("Трей"), "showTray"], [I18n.t("Раскладка"), "showLayout"],
+        [I18n.t("Сеть"), "showNetwork"], ["Bluetooth", "showBluetooth"],
+        [I18n.t("Громкость"), "showVolume"], [I18n.t("Уведомления"), "showNotifs"],
+        [I18n.t("Часы"), "showClock"], [I18n.t("Кнопка настроек"), "showSettings"],
+        [I18n.t("Кнопка питания"), "showPower"], [I18n.t("Кнопка скриншота и записи"), "showCapture"]
     ]
     readonly property var variants: [
-        ["tonalspot", "Тональный"], ["vibrant", "Яркий"], ["expressive", "Экспрессия"],
-        ["fidelity", "Точный"], ["neutral", "Нейтральный"], ["monochrome", "Моно"],
-        ["rainbow", "Радуга"], ["fruitsalad", "Фруктовый"]
+        ["tonalspot", I18n.t("Тональный")], ["vibrant", I18n.t("Яркий")], ["expressive", I18n.t("Экспрессия")],
+        ["fidelity", I18n.t("Точный")], ["neutral", I18n.t("Нейтральный")], ["monochrome", I18n.t("Моно")],
+        ["rainbow", I18n.t("Радуга")], ["fruitsalad", I18n.t("Фруктовый")]
     ]
     readonly property var nToggles: [
-        ["Матричные цифры", "dotMatrix"], ["Сетка точек на панелях", "dotGrid"],
-        ["Мигающее двоеточие", "clockBlink"], ["Виджеты на рабочем столе", "desktopWidgets"]
+        [I18n.t("Матричные цифры"), "dotMatrix"], [I18n.t("Сетка точек на панелях"), "dotGrid"],
+        [I18n.t("Мигающее двоеточие"), "clockBlink"], [I18n.t("Виджеты на рабочем столе"), "desktopWidgets"]
     ]
     readonly property var nAccents: ["#d71921", "#ffffff", "#ff6a00", "#f5d90a", "#34c759", "#0a84ff", "#bf5af2"]
     readonly property var accents: ["#c4b5fd", "#7fc8ff", "#f472b6", "#fb7185", "#fbbf24", "#4ade80", "#2dd4bf", "#e6e9ef"]
@@ -96,6 +96,56 @@ FloatingWindow {
             Txt { text: tg.label; Layout.fillWidth: true; font.pixelSize: 14; font.weight: Font.DemiBold }
             Toggle { checked: Settings.cfg[tg.key]; onToggled: v => Settings.cfg[tg.key] = v }
         }
+    }
+    // раздел как в настройках Android: строка в списке, по нажатию отдельный экран
+    property string funSub: ""
+    component Folder: ColumnLayout {
+        id: fd
+        property string title
+        property string summary
+        property string glyph
+        property string name
+        property bool first: false
+        property bool last: false
+        readonly property bool open: win.funSub === name
+        default property alias content: body.data
+        visible: win.funSub === "" || open
+        Layout.fillWidth: true
+        spacing: 12
+        Group {
+            visible: !fd.open
+            first: fd.first; last: fd.last
+            implicitHeight: 76
+            RowLayout {
+                anchors { fill: parent; leftMargin: 18; rightMargin: 22 }
+                spacing: 16
+                Item {
+                    implicitWidth: 46; implicitHeight: 46
+                    Cookie { fx: false; anchors.fill: parent; color: Theme.accentContainer; lobes: 9; depth: 0.07 }
+                    Icon { anchors.centerIn: parent; glyph: fd.glyph; color: Theme.inkAccentContainer; size: 18 }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Txt { text: fd.title; Layout.fillWidth: true; font.pixelSize: 16; font.weight: Font.Bold }
+                    Txt { text: fd.summary; Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.dim }
+                }
+                Icon { glyph: "\uf054"; color: Theme.dim; size: 12 }
+            }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.funSub = fd.name }
+        }
+        RowLayout {
+            visible: fd.open
+            spacing: 12
+            Rectangle {
+                implicitWidth: 42; implicitHeight: 42; radius: 21
+                color: Theme.card
+                Icon { anchors.centerIn: parent; glyph: "\uf060"; color: Theme.accent; size: 16 }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.funSub = "" }
+            }
+            Txt { text: fd.title; font.pixelSize: 22; font.weight: Font.Black }
+        }
+        ColumnLayout { id: body; visible: fd.open; Layout.fillWidth: true; spacing: 3 }
     }
     component Sec: ColumnLayout {
         Layout.fillWidth: true
@@ -278,6 +328,8 @@ FloatingWindow {
                         Layout.fillWidth: true
 
                         // главная карточка Material You с образцами цветов
+                        Header { text: "Язык / Language" }
+                        Opt { key: "lang"; options: [["Русский", "ru"], ["English", "en"]] }
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: hero.implicitHeight + 40
@@ -293,7 +345,7 @@ FloatingWindow {
                                         Layout.fillWidth: true
                                         spacing: 0
                                         Txt { text: "Material You"; color: Theme.inkAccentContainer; font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 24; font.weight: Font.Black }
-                                        Txt { text: "Цвета интерфейса подбираются из обоев"; color: Qt.alpha(Theme.inkAccentContainer, 0.75) }
+                                        Txt { text: I18n.t("Цвета интерфейса подбираются из обоев"); color: Qt.alpha(Theme.inkAccentContainer, 0.75) }
                                     }
                                     Toggle { checked: Settings.cfg.dynamicColors; onToggled: v => Settings.cfg.dynamicColors = v }
                                 }
@@ -332,7 +384,11 @@ FloatingWindow {
                             }
                         }
 
-                        Header { visible: Settings.cfg.dynamicColors; text: "Стиль палитры" }
+                        Sec {
+                            Tgl { first: true; last: true; label: I18n.t("Перезапускать приложения при смене цветов"); key: "autoRestartApps" }
+                        }
+
+                        Header { visible: Settings.cfg.dynamicColors; text: I18n.t("Стиль палитры") }
                         Flow {
                             visible: Settings.cfg.dynamicColors
                             Layout.fillWidth: true
@@ -348,7 +404,7 @@ FloatingWindow {
                             }
                         }
 
-                        Header { text: "Обои из папки Pictures" }
+                        Header { text: I18n.t("Обои из папки Pictures") }
                         Flow {
                             Layout.fillWidth: true
                             spacing: 10
@@ -394,12 +450,12 @@ FloatingWindow {
                         current: win.tab === 1
                         Layout.fillWidth: true
 
-                        Header { text: "Стиль бара" }
+                        Header { text: I18n.t("Стиль бара") }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 10
                             Repeater {
-                                model: [["top", "Сверху"], ["left", "Слева"], ["frame", "Рамка"]]
+                                model: [["top", I18n.t("Сверху")], ["left", I18n.t("Слева")], ["frame", I18n.t("Рамка")]]
                                 delegate: Rectangle {
                                     id: st
                                     required property var modelData
@@ -436,7 +492,7 @@ FloatingWindow {
                             }
                         }
 
-                        Header { text: "Что показывать" }
+                        Header { text: I18n.t("Что показывать") }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 3
@@ -466,7 +522,7 @@ FloatingWindow {
                         current: win.tab === 2
                         Layout.fillWidth: true
 
-                        Header { text: "Тема" }
+                        Header { text: I18n.t("Тема") }
                         Flow {
                             Layout.fillWidth: true
                             Layout.bottomMargin: 8
@@ -482,7 +538,7 @@ FloatingWindow {
                                 anchors { fill: parent; margins: 20 }
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    Txt { text: "Непрозрачность панелей"; Layout.fillWidth: true; font.pixelSize: 15; font.weight: Font.Bold }
+                                    Txt { text: I18n.t("Непрозрачность панелей"); Layout.fillWidth: true; font.pixelSize: 15; font.weight: Font.Bold }
                                     Txt { text: Math.round(Settings.cfg.barOpacity * 100) + "%"; color: Theme.accent; font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 30; font.weight: Font.Black }
                                 }
                                 Slider {
@@ -500,7 +556,7 @@ FloatingWindow {
                                 anchors { fill: parent; margins: 20 }
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    Txt { text: "Скругление углов"; Layout.fillWidth: true; font.pixelSize: 15; font.weight: Font.Bold }
+                                    Txt { text: I18n.t("Скругление углов"); Layout.fillWidth: true; font.pixelSize: 15; font.weight: Font.Bold }
                                     Txt { text: Settings.cfg.barRadius + " px"; color: Theme.accent; font.family: Theme.headFont; font.variableAxes: Theme.headAxes; font.capitalization: Theme.nothing ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 30; font.weight: Font.Black }
                                 }
                                 Slider {
@@ -517,7 +573,7 @@ FloatingWindow {
                         current: win.tab === 3
                         Layout.fillWidth: true
 
-                        Header { text: "Пресеты" }
+                        Header { text: I18n.t("Пресеты") }
                         Flow {
                             Layout.fillWidth: true; spacing: 6
                             Repeater {
@@ -528,66 +584,66 @@ FloatingWindow {
                                     onClicked: win.applyPreset(modelData[1])
                                 }
                             }
-                            Chip { label: "Сбросить стиль"; onClicked: win.setAll(win.styleDefaults) }
+                            Chip { label: I18n.t("Сбросить стиль"); onClicked: win.setAll(win.styleDefaults) }
                         }
 
-                        Header { text: "Скругление карточек" }
-                        Opt { key: "cardRadius"; options: [["Авто", -1], ["Острые", 6], ["Мягкие", 16], ["Круглые", 28], ["Макс", 40]] }
-                        Header { text: "Рамки карточек" }
-                        Opt { key: "borders"; options: [["Авто", "auto"], ["Включить", "on"], ["Выключить", "off"]] }
-                        Header { text: "Шрифт интерфейса" }
-                        Opt { key: "uiFont"; options: [["Авто", ""], ["JetBrains Mono", "JetBrains Mono"], ["Inter", "Inter"], ["Handjet", "Handjet"]] }
-                        Header { text: "Формат часов" }
-                        Opt { key: "clock24"; options: [["24 часа", true], ["12 часов", false]] }
+                        Header { text: I18n.t("Скругление карточек") }
+                        Opt { key: "cardRadius"; options: [[I18n.t("Авто"), -1], [I18n.t("Острые"), 6], [I18n.t("Мягкие"), 16], [I18n.t("Круглые"), 28], [I18n.t("Макс"), 40]] }
+                        Header { text: I18n.t("Рамки карточек") }
+                        Opt { key: "borders"; options: [[I18n.t("Авто"), "auto"], [I18n.t("Включить"), "on"], [I18n.t("Выключить"), "off"]] }
+                        Header { text: I18n.t("Шрифт интерфейса") }
+                        Opt { key: "uiFont"; options: [[I18n.t("Авто"), ""], ["JetBrains Mono", "JetBrains Mono"], ["Inter", "Inter"], ["Handjet", "Handjet"]] }
+                        Header { text: I18n.t("Формат часов") }
+                        Opt { key: "clock24"; options: [[I18n.t("24 часа"), true], [I18n.t("12 часов"), false]] }
 
-                        Header { text: "Анимации" }
+                        Header { text: I18n.t("Анимации") }
                         Sec {
                             Sld {
                                 first: true; last: true
-                                label: "Скорость панелей и попапов"; shown: "\u00d7" + Settings.cfg.animSpeed.toFixed(1)
+                                label: I18n.t("Скорость панелей и попапов"); shown: "\u00d7" + Settings.cfg.animSpeed.toFixed(1)
                                 pos: (Settings.cfg.animSpeed - 0.5) / 1.5
                                 onMoved: x => Settings.cfg.animSpeed = Math.round((0.5 + x * 1.5) * 10) / 10
                             }
                         }
 
-                        Header { text: "Бар" }
+                        Header { text: I18n.t("Бар") }
                         Sec {
                             Sld {
                                 first: true
-                                label: Theme.vertical ? "Ширина бара" : "Высота бара"; shown: Settings.cfg.barSize + " px"
+                                label: Theme.vertical ? I18n.t("Ширина бара") : I18n.t("Высота бара"); shown: Settings.cfg.barSize + " px"
                                 pos: (Settings.cfg.barSize - 56) / 32
                                 onMoved: x => Settings.cfg.barSize = Math.round(56 + x * 32)
                             }
                             Sld {
                                 visible: Theme.framed
-                                label: "Толщина рамки"; shown: Settings.cfg.frameThickness + " px"
+                                label: I18n.t("Толщина рамки"); shown: Settings.cfg.frameThickness + " px"
                                 pos: Settings.cfg.frameThickness / 24
                                 onMoved: x => Settings.cfg.frameThickness = Math.round(x * 24)
                             }
                             Sld {
                                 last: true
-                                label: "Воркспейсов в баре"; shown: String(Settings.cfg.workspaceCount)
+                                label: I18n.t("Воркспейсов в баре"); shown: String(Settings.cfg.workspaceCount)
                                 pos: (Settings.cfg.workspaceCount - 4) / 8
                                 onMoved: x => Settings.cfg.workspaceCount = Math.round(4 + x * 8)
                             }
                         }
 
-                        Header { text: "Уведомления" }
-                        Opt { key: "toastPos"; options: [["Внизу справа", "br"], ["Вверху справа", "tr"], ["Внизу слева", "bl"], ["Вверху слева", "tl"]] }
+                        Header { text: I18n.t("Уведомления") }
+                        Opt { key: "toastPos"; options: [[I18n.t("Внизу справа"), "br"], [I18n.t("Вверху справа"), "tr"], [I18n.t("Внизу слева"), "bl"], [I18n.t("Вверху слева"), "tl"]] }
                         Sec {
                             Sld {
                                 first: true; last: true
-                                label: "Ширина уведомления"; shown: Settings.cfg.toastWidth + " px"
+                                label: I18n.t("Ширина уведомления"); shown: Settings.cfg.toastWidth + " px"
                                 pos: (Settings.cfg.toastWidth - 280) / 180
                                 onMoved: x => Settings.cfg.toastWidth = Math.round((280 + x * 180) / 10) * 10
                             }
                         }
 
                         // ================= только Nothing =================
-                        Header { visible: Theme.nothing; text: "Nothing: тон интерфейса" }
-                        Opt { visible: Theme.nothing; key: "nothingTone"; options: [["Чёрный", "black"], ["Графит", "graphite"], ["Светлый", "white"]] }
+                        Header { visible: Theme.nothing; text: I18n.t("Nothing: тон интерфейса") }
+                        Opt { visible: Theme.nothing; key: "nothingTone"; options: [[I18n.t("Чёрный"), "black"], [I18n.t("Графит"), "graphite"], [I18n.t("Светлый"), "white"]] }
 
-                        Header { visible: Theme.nothing; text: "Nothing: акцент" }
+                        Header { visible: Theme.nothing; text: I18n.t("Nothing: акцент") }
                         Flow {
                             visible: Theme.nothing
                             Layout.fillWidth: true; Layout.leftMargin: 6; spacing: 10
@@ -608,71 +664,71 @@ FloatingWindow {
                             }
                         }
 
-                        Header { visible: Theme.nothing; text: "Nothing: форма точек" }
-                        Opt { visible: Theme.nothing; key: "dotShape"; options: [["Круглые", "round"], ["Квадратные", "square"]] }
+                        Header { visible: Theme.nothing; text: I18n.t("Nothing: форма точек") }
+                        Opt { visible: Theme.nothing; key: "dotShape"; options: [[I18n.t("Круглые"), "round"], [I18n.t("Квадратные"), "square"]] }
                         Sec {
                             visible: Theme.nothing
                             Sld {
                                 first: true
-                                label: "Размер матричных цифр"; shown: "\u00d7" + Settings.cfg.dotScale.toFixed(2)
+                                label: I18n.t("Размер матричных цифр"); shown: "\u00d7" + Settings.cfg.dotScale.toFixed(2)
                                 pos: (Settings.cfg.dotScale - 0.7) / 0.6
                                 onMoved: x => Settings.cfg.dotScale = Math.round((0.7 + x * 0.6) * 20) / 20
                             }
                             Sld {
-                                label: "Шаг точек в слайдерах"; shown: Settings.cfg.dotSpacing + " px"
+                                label: I18n.t("Шаг точек в слайдерах"); shown: Settings.cfg.dotSpacing + " px"
                                 pos: (Settings.cfg.dotSpacing - 8) / 8
                                 onMoved: x => Settings.cfg.dotSpacing = Math.round(8 + x * 8)
                             }
                             Sld {
-                                label: "Шаг сетки на панелях"; shown: Settings.cfg.gridStep + " px"
+                                label: I18n.t("Шаг сетки на панелях"); shown: Settings.cfg.gridStep + " px"
                                 pos: (Settings.cfg.gridStep - 8) / 16
                                 onMoved: x => Settings.cfg.gridStep = Math.round(8 + x * 16)
                             }
                             Sld {
-                                label: "Яркость сетки"; shown: "\u00d7" + Settings.cfg.gridAlpha.toFixed(1)
+                                label: I18n.t("Яркость сетки"); shown: "\u00d7" + Settings.cfg.gridAlpha.toFixed(1)
                                 pos: (Settings.cfg.gridAlpha - 0.3) / 1.7
                                 onMoved: x => Settings.cfg.gridAlpha = Math.round((0.3 + x * 1.7) * 10) / 10
                             }
-                            Tgl { label: "Матричные цифры"; key: "dotMatrix" }
-                            Tgl { label: "Тусклые погашенные точки"; key: "dotOffVisible" }
-                            Tgl { label: "Сетка точек на панелях"; key: "dotGrid" }
-                            Tgl { last: true; label: "Мигающее двоеточие"; key: "clockBlink" }
+                            Tgl { label: I18n.t("Матричные цифры"); key: "dotMatrix" }
+                            Tgl { label: I18n.t("Тусклые погашенные точки"); key: "dotOffVisible" }
+                            Tgl { label: I18n.t("Сетка точек на панелях"); key: "dotGrid" }
+                            Tgl { last: true; label: I18n.t("Мигающее двоеточие"); key: "clockBlink" }
                         }
 
-                        Header { visible: Theme.nothing; text: "Nothing: рабочий стол" }
+                        Header { visible: Theme.nothing; text: I18n.t("Nothing: рабочий стол") }
                         Sec {
                             visible: Theme.nothing
-                            Tgl { first: true; last: true; label: "Показывать виджеты"; key: "desktopWidgets" }
+                            Tgl { first: true; last: true; label: I18n.t("Показывать виджеты"); key: "desktopWidgets" }
                         }
-                        Opt { visible: Theme.nothing; key: "deskCorner"; options: [["Верх слева", "tl"], ["Верх справа", "tr"], ["Низ слева", "bl"], ["Низ справа", "br"]] }
-                        Opt { visible: Theme.nothing; key: "deskShape"; options: [["Круглые плитки", "round"], ["Квадратные плитки", "square"]] }
+                        Opt { visible: Theme.nothing; key: "deskCorner"; options: [[I18n.t("Верх слева"), "tl"], [I18n.t("Верх справа"), "tr"], [I18n.t("Низ слева"), "bl"], [I18n.t("Низ справа"), "br"]] }
+                        Opt { visible: Theme.nothing; key: "deskShape"; options: [[I18n.t("Круглые плитки"), "round"], [I18n.t("Квадратные плитки"), "square"]] }
                         Sec {
                             visible: Theme.nothing
                             Sld {
                                 first: true
-                                label: "Масштаб виджетов"; shown: "\u00d7" + Settings.cfg.deskScale.toFixed(2)
+                                label: I18n.t("Масштаб виджетов"); shown: "\u00d7" + Settings.cfg.deskScale.toFixed(2)
                                 pos: (Settings.cfg.deskScale - 0.6) / 0.8
                                 onMoved: x => Settings.cfg.deskScale = Math.round((0.6 + x * 0.8) * 20) / 20
                             }
                             Sld {
-                                label: "Отступ от края"; shown: Settings.cfg.deskMargin + " px"
+                                label: I18n.t("Отступ от края"); shown: Settings.cfg.deskMargin + " px"
                                 pos: (Settings.cfg.deskMargin - 8) / 112
                                 onMoved: x => Settings.cfg.deskMargin = Math.round(8 + x * 112)
                             }
                             Sld {
                                 last: true
-                                label: "Непрозрачность плиток"; shown: Math.round(Settings.cfg.tileOpacity * 100) + "%"
+                                label: I18n.t("Непрозрачность плиток"); shown: Math.round(Settings.cfg.tileOpacity * 100) + "%"
                                 pos: (Settings.cfg.tileOpacity - 0.3) / 0.7
                                 onMoved: x => Settings.cfg.tileOpacity = Math.round((0.3 + x * 0.7) * 20) / 20
                             }
                         }
                         Sec {
                             visible: Theme.nothing
-                            Tgl { first: true; label: "Большие часы"; key: "deskClock" }
-                            Tgl { label: "Циферблат"; key: "deskDial" }
-                            Tgl { label: "Погода"; key: "deskWeather" }
-                            Tgl { label: "Карточка нагрузки"; key: "deskStats" }
-                            Tgl { label: "Дата"; key: "deskDate" }
+                            Tgl { first: true; label: I18n.t("Большие часы"); key: "deskClock" }
+                            Tgl { label: I18n.t("Циферблат"); key: "deskDial" }
+                            Tgl { label: I18n.t("Погода"); key: "deskWeather" }
+                            Tgl { label: I18n.t("Карточка нагрузки"); key: "deskStats" }
+                            Tgl { label: I18n.t("Дата"); key: "deskDate" }
                             Tgl { label: "CPU"; key: "deskCpu" }
                             Tgl { label: "GPU"; key: "deskGpu" }
                             Tgl { last: true; label: "RAM"; key: "deskRam" }
@@ -684,78 +740,103 @@ FloatingWindow {
                         current: win.tab === 4
                         Layout.fillWidth: true
 
-                        Header { text: "Вращение" }
-                        Sec {
-                            Tgl { first: true; label: "Вращать всегда"; key: "spinning" }
-                            Tgl { label: "Только когда играет музыка"; key: "spinOnlyMusic" }
-                            Tgl { label: "Реагировать на звук и биты"; key: "spinReact" }
-                            Sld {
-                                last: true
-                                label: "Скорость вращения"; shown: "\u00d7" + Settings.cfg.spinSpeed.toFixed(1)
-                                pos: (Settings.cfg.spinSpeed - 0.2) / 2.8
-                                onMoved: x => Settings.cfg.spinSpeed = Math.round((0.2 + x * 2.8) * 10) / 10
+                        ColumnLayout {
+                            Layout.fillWidth: true; spacing: 3
+                            Folder {
+                                title: I18n.t("Вращение"); name: "spin"; first: true; glyph: "\uf021"
+                                summary: I18n.t("Скорость, режим и направление")
+                                Sec {
+                                    Tgl { first: true; label: I18n.t("Вращать всегда"); key: "spinning" }
+                                    Tgl { label: I18n.t("Только когда играет музыка"); key: "spinOnlyMusic" }
+                                    Tgl { label: I18n.t("Реагировать на звук и биты"); key: "spinReact" }
+                                    Sld {
+                                        last: true
+                                        label: I18n.t("Скорость вращения"); shown: "\u00d7" + Settings.cfg.spinSpeed.toFixed(1)
+                                        pos: (Settings.cfg.spinSpeed - 0.2) / 2.8
+                                        onMoved: x => Settings.cfg.spinSpeed = Math.round((0.2 + x * 2.8) * 10) / 10
+                                    }
+                                }
+                                Header { text: I18n.t("Режим") }
+                                Opt { key: "spinMode"; options: [[I18n.t("Вращение"), "spin"], [I18n.t("Качание"), "sway"]] }
+                                Header { text: I18n.t("Направление") }
+                                Opt { key: "spinDir"; options: [[I18n.t("По часовой"), 1], [I18n.t("Против часовой"), -1]] }
                             }
-                        }
-                        Header { text: "Режим" }
-                        Opt { key: "spinMode"; options: [["Вращение", "spin"], ["Качание", "sway"]] }
-                        Header { text: "Направление" }
-                        Opt { key: "spinDir"; options: [["По часовой", 1], ["Против часовой", -1]] }
-
-                        Header { text: "Печеньки" }
-                        Sec {
-                            Sld {
-                                first: true
-                                label: "Число лепестков"; shown: Settings.cfg.cookieLobes === 0 ? "авто" : String(Settings.cfg.cookieLobes)
-                                pos: Settings.cfg.cookieLobes === 0 ? 0 : (Settings.cfg.cookieLobes - 2) / 14
-                                onMoved: x => { const v = Math.round(x * 14); Settings.cfg.cookieLobes = v === 0 ? 0 : v + 2 }
+                            Folder {
+                                title: I18n.t("Печеньки"); name: "cookie"; glyph: "\uf564"
+                                summary: I18n.t("Лепестки и глубина волн")
+                                Sec {
+                                    Sld {
+                                        first: true
+                                        label: I18n.t("Число лепестков"); shown: Settings.cfg.cookieLobes === 0 ? I18n.t("авто") : String(Settings.cfg.cookieLobes)
+                                        pos: Settings.cfg.cookieLobes === 0 ? 0 : (Settings.cfg.cookieLobes - 2) / 14
+                                        onMoved: x => { const v = Math.round(x * 14); Settings.cfg.cookieLobes = v === 0 ? 0 : v + 2 }
+                                    }
+                                    Sld {
+                                        last: true
+                                        label: I18n.t("Глубина волн"); shown: "\u00d7" + Settings.cfg.cookieWobble.toFixed(1)
+                                        pos: Settings.cfg.cookieWobble / 3
+                                        onMoved: x => Settings.cfg.cookieWobble = Math.round(x * 30) / 10
+                                    }
+                                }
                             }
-                            Sld {
-                                label: "Глубина волн"; shown: "\u00d7" + Settings.cfg.cookieWobble.toFixed(1)
-                                pos: Settings.cfg.cookieWobble / 3
-                                onMoved: x => Settings.cfg.cookieWobble = Math.round(x * 30) / 10
+                            Folder {
+                                title: I18n.t("Под музыку"); name: "music"; glyph: "\uf001"
+                                summary: I18n.t("Волны и качание под звук")
+                                Sec {
+                                    Tgl { first: true; label: I18n.t("Волны под звук и биты"); key: "cookieReact" }
+                                    Sld {
+                                        label: I18n.t("Сила волн под звук"); shown: "\u00d7" + Settings.cfg.cookieReactAmount.toFixed(1)
+                                        pos: Settings.cfg.cookieReactAmount / 2
+                                        onMoved: x => Settings.cfg.cookieReactAmount = Math.round(x * 20) / 10
+                                    }
+                                    Tgl { label: I18n.t("Качать головой под музыку"); key: "cookieBob" }
+                                    Sld {
+                                        last: true
+                                        label: I18n.t("Сила качания"); shown: "\u00d7" + Settings.cfg.cookieBobAmount.toFixed(1)
+                                        pos: Settings.cfg.cookieBobAmount / 3
+                                        onMoved: x => Settings.cfg.cookieBobAmount = Math.round(x * 30) / 10
+                                    }
+                                }
                             }
-                            Tgl { label: "Волны под звук и биты"; key: "cookieReact" }
-                            Sld {
-                                label: "Сила волн под звук"; shown: "\u00d7" + Settings.cfg.cookieReactAmount.toFixed(1)
-                                pos: Settings.cfg.cookieReactAmount / 2
-                                onMoved: x => Settings.cfg.cookieReactAmount = Math.round(x * 20) / 10
+                            Folder {
+                                title: I18n.t("Твинслоп"); name: "tween"; glyph: "\uf0b2"
+                                summary: I18n.t("Растяжка на бит и фонк-режим")
+                                Sec {
+                                    Tgl { first: true; label: I18n.t("Твинслоп (резиновая растяжка на бит)"); key: "cookieTween" }
+                                    Sld {
+                                        label: I18n.t("Сила растяжки"); shown: "\u00d7" + Settings.cfg.cookieTweenAmount.toFixed(1)
+                                        pos: Settings.cfg.cookieTweenAmount / 3
+                                        onMoved: x => Settings.cfg.cookieTweenAmount = Math.round(x * 30) / 10
+                                    }
+                                    Tgl { label: I18n.t("Твинслоп: двигать весь текст"); key: "cookieTweenText" }
+                                    Sld {
+                                        label: I18n.t("Сила эффекта на тексте"); shown: "\u00d7" + Settings.cfg.cookieTextAmount.toFixed(1)
+                                        pos: Settings.cfg.cookieTextAmount / 2
+                                        onMoved: x => Settings.cfg.cookieTextAmount = Math.round(x * 20) / 10
+                                    }
+                                    Tgl { label: I18n.t("Твинслоп: все иконки в лаунчере"); key: "cookieTweenAll" }
+                                    Tgl { last: true; label: I18n.t("Фонк-режим (резкий удар на бит)"); key: "cookiePhonk" }
+                                }
                             }
-                            Tgl { label: "Качать головой под музыку"; key: "cookieBob" }
-                            Sld {
-                                label: "Сила качания"; shown: "\u00d7" + Settings.cfg.cookieBobAmount.toFixed(1)
-                                pos: Settings.cfg.cookieBobAmount / 3
-                                onMoved: x => Settings.cfg.cookieBobAmount = Math.round(x * 30) / 10
-                            }
-                            Tgl { label: "Твинслоп (резиновая растяжка на бит)"; key: "cookieTween" }
-                            Sld {
-                                label: "Сила растяжки"; shown: "\u00d7" + Settings.cfg.cookieTweenAmount.toFixed(1)
-                                pos: Settings.cfg.cookieTweenAmount / 3
-                                onMoved: x => Settings.cfg.cookieTweenAmount = Math.round(x * 30) / 10
-                            }
-                            Tgl { label: "Твинслоп: двигать весь текст"; key: "cookieTweenText" }
-                            Sld {
-                                label: "Сила эффекта на тексте"; shown: "\u00d7" + Settings.cfg.cookieTextAmount.toFixed(1)
-                                pos: Settings.cfg.cookieTextAmount / 2
-                                onMoved: x => Settings.cfg.cookieTextAmount = Math.round(x * 20) / 10
-                            }
-                            Tgl { label: "Твинслоп: все иконки в лаунчере"; key: "cookieTweenAll" }
-                            Tgl { last: true; label: "Фонк-режим (резкий удар на бит)"; key: "cookiePhonk" }
-                        }
-
-                        Header { text: "Иконки" }
-                        Sec {
-                            Sld {
-                                first: true; last: true
-                                label: "Размер иконок"; shown: "\u00d7" + Settings.cfg.iconScale.toFixed(1)
-                                pos: (Settings.cfg.iconScale - 0.7) / 0.9
-                                onMoved: x => Settings.cfg.iconScale = Math.round((0.7 + x * 0.9) * 10) / 10
+                            Folder {
+                                title: I18n.t("Иконки"); name: "icons"; last: true; glyph: "\uf009"
+                                summary: I18n.t("Размер иконок")
+                                Sec {
+                                    Sld {
+                                        first: true; last: true
+                                        label: I18n.t("Размер иконок"); shown: "\u00d7" + Settings.cfg.iconScale.toFixed(1)
+                                        pos: (Settings.cfg.iconScale - 0.7) / 0.9
+                                        onMoved: x => Settings.cfg.iconScale = Math.round((0.7 + x * 0.9) * 10) / 10
+                                    }
+                                }
                             }
                         }
 
                         Flow {
+                            visible: win.funSub === ""
                             Layout.fillWidth: true; spacing: 6
-                            Chip { label: "Твинслоп-режим"; onClicked: win.setAll({ cookieBob: true, cookieBobAmount: 1.5, cookieReact: true, cookieReactAmount: 1.5, cookieTween: true, cookieTweenAmount: 1.0, cookieTweenText: true, cookieTweenAll: true }) }
-                            Chip { label: "Сбросить Fun"; onClicked: win.setAll(win.funDefaults) }
+                            Chip { label: I18n.t("Твинслоп-режим"); onClicked: win.setAll({ cookieBob: true, cookieBobAmount: 1.5, cookieReact: true, cookieReactAmount: 1.5, cookieTween: true, cookieTweenAmount: 1.0, cookieTweenText: true, cookieTweenAll: true }) }
+                            Chip { label: I18n.t("Сбросить Fun"); onClicked: win.setAll(win.funDefaults) }
                         }
                     }
                 }

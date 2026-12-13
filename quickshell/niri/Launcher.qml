@@ -75,7 +75,7 @@ PanelWindow {
                     else if (e.key === Qt.Key_Backtab) grid.moveCurrentIndexLeft()
                     else e.accepted = false
                 }
-                Text { visible: input.text === ""; text: "Поиск приложений"; color: Qt.alpha(Theme.inkAccentContainer, 0.65); font: input.font }
+                Text { visible: input.text === ""; text: I18n.t("Поиск приложений"); color: Qt.alpha(Theme.inkAccentContainer, 0.65); font: input.font }
             }
         }
 
@@ -160,6 +160,6 @@ PanelWindow {
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.launch(cell.index) }
             }
         }
-        Txt { anchors.centerIn: grid; visible: win.results.length === 0; text: "Ничего не найдено"; color: Theme.dim }
+        Txt { anchors.centerIn: grid; visible: win.results.length === 0; text: I18n.t("Ничего не найдено"); color: Theme.dim }
     }
 }

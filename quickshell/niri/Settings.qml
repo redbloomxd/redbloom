@@ -35,14 +35,15 @@ Singleton {
     property real tweenS: 0
     property real tweenVel: 0
     property real tweenDir: 1
-    FrameAnimation {
+    Timer {
+        interval: 25; repeat: true
         running: adapter.cookieBob || adapter.cookieTween
-        property real acc: 0
+        property real last: 0
         onTriggered: {
-            acc += frameTime
-            if (acc < 1 / 40) return
+            const now = Date.now()
+            const acc = last ? Math.min((now - last) / 1000, 0.1) : 0.025
+            last = now
             const dt = Math.min(acc, 0.05)
-            acc = 0
             const lv = root.audioLevel
             root.bAvg += (lv - root.bAvg) * Math.min(1, dt * 1.5)
             root.bSince += dt
@@ -62,12 +63,16 @@ Singleton {
                     root.tweenVel += root.tweenDir * (ph ? 12 : 8) * (0.5 + Math.min(1, lv) * 0.5) * adapter.cookieTweenAmount
                 }
             }
-            root.tweenVel += ((ph ? -430 : -230) * root.tweenS - (ph ? 15 : 8) * root.tweenVel) * dt
-            root.tweenS = Math.max(-0.8, Math.min(0.8, root.tweenS + root.tweenVel * dt))
-            root.bobVel += ((ph ? -320 : -170) * root.bobAngle - (ph ? 17 : 11) * root.bobVel) * dt
-            root.bobAngle = Math.max(-60, Math.min(60, root.bobAngle + root.bobVel * dt))
-            root.bobYVel += ((ph ? -520 : -300) * root.bobY - (ph ? 22 : 16) * root.bobYVel) * dt
-            root.bobY += root.bobYVel * dt
+            if (Math.abs(root.tweenS) + Math.abs(root.tweenVel) > 0.02 || Math.abs(root.bobAngle) + Math.abs(root.bobY) > 0.15 || Math.abs(root.bobVel) + Math.abs(root.bobYVel) > 2) {
+                root.tweenVel += ((ph ? -430 : -230) * root.tweenS - (ph ? 15 : 8) * root.tweenVel) * dt
+                root.tweenS = Math.max(-0.8, Math.min(0.8, root.tweenS + root.tweenVel * dt))
+                root.bobVel += ((ph ? -320 : -170) * root.bobAngle - (ph ? 17 : 11) * root.bobVel) * dt
+                root.bobAngle = Math.max(-60, Math.min(60, root.bobAngle + root.bobVel * dt))
+                root.bobYVel += ((ph ? -520 : -300) * root.bobY - (ph ? 22 : 16) * root.bobYVel) * dt
+                root.bobY += root.bobYVel * dt
+            } else if (root.tweenS || root.bobAngle || root.bobY) {
+                root.tweenS = 0; root.tweenVel = 0; root.bobAngle = 0; root.bobVel = 0; root.bobY = 0; root.bobYVel = 0
+            }
         }
         onRunningChanged: if (!running) { root.bobAngle = 0; root.bobVel = 0; root.bobY = 0; root.bobYVel = 0; root.tweenS = 0; root.tweenVel = 0 }
     }
@@ -75,27 +80,30 @@ Singleton {
     property real wobbleBoost: 0
     property real wAvg: 0
     property real wKick: 0
-    FrameAnimation {
+    Timer {
+        interval: 33; repeat: true
         running: adapter.cookieReact
-        property real acc: 0
+        property real last: 0
         onTriggered: {
-            acc += frameTime
-            if (acc < 1 / 30) return
+            const now = Date.now()
+            const acc = last ? Math.min((now - last) / 1000, 0.1) : 0.033
+            last = now
             const lv = root.audioLevel
             if (lv - root.wAvg > 0.18) root.wKick = 1
             root.wAvg += (lv - root.wAvg) * Math.min(1, acc * 1.5)
             root.wKick = Math.max(0, root.wKick - acc * 3.5)
-            root.wobbleBoost = Math.min(1, lv * 0.7 + root.wKick * 0.8)
-            acc = 0
+            root.wobbleBoost = Math.round(Math.min(1, lv * 0.7 + root.wKick * 0.8) * 25) / 25   // шаг 0.04: меньше перерисовок волн
         }
         onRunningChanged: if (!running) root.wobbleBoost = 0
     }
-    FrameAnimation {
+    Timer {
+        interval: 33; repeat: true
         running: root.spinActive
-        property real acc: 0
+        property real last: 0
         onTriggered: {
-            acc += frameTime
-            if (acc < 1 / 30) return
+            const now = Date.now()
+            const acc = last ? Math.min((now - last) / 1000, 0.1) : 0.033
+            last = now
             let k = 1, amp = 25
             if (adapter.spinReact) {
                 const lv = root.audioLevel
@@ -109,7 +117,6 @@ Singleton {
             root.spinPhase = p
             // качание: плавно туда-сюда (амплитуда растёт с громкостью, если включена реакция)
             root.spinAngle = adapter.spinMode === "sway" ? Math.sin(p * Math.PI / 180) * amp : p
-            acc = 0
         }
     }
 
@@ -124,6 +131,7 @@ Singleton {
             id: adapter
             property string uiTheme: "material"
             property bool dynamicColors: true
+            property bool autoRestartApps: false // перезапускать приложения после смены цветов
             property string variant: "tonalspot"
             property string barStyle: "top"
             property string wallpaper: ""
@@ -135,6 +143,7 @@ Singleton {
             property int cardRadius: -1          // -1 = авто (24 у Nothing, 32 у Material)
             property string borders: "auto"      // auto | on | off
             property string uiFont: ""           // "" = авто
+            property string lang: "ru"
             property real animSpeed: 1.0
             property bool spinning: false        // вращать иконки и декор
             property real spinSpeed: 1.0

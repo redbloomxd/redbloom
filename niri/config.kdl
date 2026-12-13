@@ -249,6 +249,7 @@ binds {
     Mod+Shift+Equal { set-window-height "+10%"; }
 
     Mod+V       { spawn "qs" "-c" "niri" "ipc" "call" "shell" "clipboard"; }
+    Mod+Z       { spawn "qs" "-c" "niri" "ipc" "call" "osk" "toggle"; }
     Mod+Space   { spawn "qs" "-c" "niri" "ipc" "call" "shell" "launcher"; }
     Mod+T { toggle-window-floating; }
     Mod+Ctrl+Space { switch-focus-between-floating-and-tiling; }

@@ -1,6 +1,7 @@
 {
     "accent": "#7fc8ff",
     "animSpeed": 1,
+    "autoRestartApps": true,
     "barOpacity": 0.98,
     "barRadius": 31,
     "barSize": 56,
@@ -8,7 +9,7 @@
     "borders": "auto",
     "capAudio": true,
     "capDelay": 0,
-    "capMode": "rec",
+    "capMode": "shot",
     "cardRadius": -1,
     "clock24": true,
     "clockBlink": true,
@@ -48,6 +49,7 @@
     "gridAlpha": 1,
     "gridStep": 12,
     "iconScale": 1,
+    "lang": "ru",
     "nothingAccent": "#d71921",
     "nothingTone": "black",
     "showBluetooth": false,
@@ -76,6 +78,6 @@
     "uiFont": "",
     "uiTheme": "material",
     "variant": "tonalspot",
-    "wallpaper": "",
+    "wallpaper": "/home/kotbruh/Pictures/1788720422-990300-golden-trust.png",
     "workspaceCount": 12
 }

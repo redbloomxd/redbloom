@@ -64,7 +64,7 @@ Singleton {
             ? ["-g", (screen.x + r.x) + "," + (screen.y + r.y) + " " + r.w + "x" + r.h]
             : ["-o", screen.name]
         // сохранить, положить в буфер, показать уведомление
-        const sh = "f=\"$1\"; shift; mkdir -p \"$(dirname \"$f\")\" && grim \"$@\" \"$f\" && wl-copy -t image/png < \"$f\" && notify-send -a \"Скриншот\" -i \"$f\" \"Скриншот сохранён\" \"$f\""
+        const sh = "f=\"$1\"; shift; mkdir -p \"$(dirname \"$f\")\" && grim \"$@\" \"$f\" && wl-copy -t image/png < \"$f\" && notify-send -a \"" + I18n.t("Скриншот") + "\" -i \"$f\" \"" + I18n.t("Скриншот сохранён") + "\" \"$f\""
         Quickshell.execDetached(["sh", "-c", sh, "_", f].concat(sel))
     }
 
@@ -102,8 +102,8 @@ Singleton {
         killer.stop()
         const ok = _saved
         recording = false; live = false
-        if (ok) Quickshell.execDetached(["notify-send", "-a", "Запись экрана", "-i", "video-x-generic", "Запись сохранена", file])
-        else Quickshell.execDetached(["notify-send", "-a", "Запись экрана", "-u", "critical", "Запись не удалась", _err || "см. ~/.cache/niri-record.log"])
+        if (ok) Quickshell.execDetached(["notify-send", "-a", I18n.t("Запись экрана"), "-i", "video-x-generic", I18n.t("Запись сохранена"), file])
+        else Quickshell.execDetached(["notify-send", "-a", I18n.t("Запись экрана"), "-u", "critical", I18n.t("Запись не удалась"), _err || I18n.t("см. ~/.cache/niri-record.log")])
     }
 
     Process {

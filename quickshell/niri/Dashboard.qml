@@ -11,7 +11,7 @@ PopupPanel {
     pw: 900
     property var view: new Date()
     property int tab: 0
-    readonly property var loc: Qt.locale("ru_RU")
+    readonly property var loc: I18n.locale
 
     onShownChanged: if (shown) { view = new Date(); Weather.refresh(); SysInfo.refresh() }
 
@@ -210,9 +210,9 @@ PopupPanel {
         spacing: 4
         Repeater {
             model: [
-                { g: "\uf009", t: "Обзор" },
-                { g: "\uf001", t: "Медиа" },
-                { g: "\uf625", t: "Система" }
+                { g: "\uf009", t: I18n.t("Обзор") },
+                { g: "\uf001", t: I18n.t("Медиа") },
+                { g: "\uf625", t: I18n.t("Система") }
             ]
             delegate: Rectangle {
                 id: tabBtn
@@ -268,7 +268,7 @@ PopupPanel {
                 // ---- погода ----
                 Card {
                     order: 0
-                    color: Theme.tertiaryContainer
+                    color: Theme.accentSoft
                     Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
                     RowLayout {
                         anchors { fill: parent; leftMargin: 16; rightMargin: 24 }
@@ -277,11 +277,11 @@ PopupPanel {
                             implicitWidth: 76; implicitHeight: 76
                             Cookie {
                                 anchors.fill: parent
-                                color: Theme.inkTertiaryContainer
+                                color: Theme.accent
                                 lobes: 8; depth: 0.09
                                 NumberAnimation on rotation { from: 0; to: 360; duration: 24000; loops: Animation.Infinite; running: db.shown && db.tab === 0 }
                             }
-                            Icon { anchors.centerIn: parent; glyph: Weather.glyph; color: Theme.tertiaryContainer; size: 28 }
+                            Icon { anchors.centerIn: parent; glyph: Weather.glyph; color: Theme.inkAccent; size: 28 }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -289,20 +289,20 @@ PopupPanel {
                             Txt {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                color: Theme.inkTertiaryContainer
+                                color: Theme.inkAccentSoft
                                 font.pixelSize: 14; font.weight: Font.Bold
-                                text: Weather.ok ? Weather.desc : "Нет данных о погоде"
+                                text: Weather.ok ? Weather.desc : I18n.t("Нет данных о погоде")
                             }
                             Txt {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                color: Qt.alpha(Theme.inkTertiaryContainer, 0.75)
+                                color: Qt.alpha(Theme.inkAccentSoft, 0.75)
                                 text: Weather.ok ? Weather.city : ""
                             }
                         }
                         Num {
                             text: Weather.ok ? Weather.temp + "\u00b0" : "\u2014"
-                            color: Theme.inkTertiaryContainer
+                            color: Theme.inkAccentSoft
                             pixelSize: 56
                         }
                     }
@@ -325,7 +325,7 @@ PopupPanel {
                             spacing: 2
                             Txt { text: SysInfo.user; font.pixelSize: 18; font.weight: Font.Black }
                             Txt { text: SysInfo.os; Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.dim }
-                            Txt { text: "niri \u00b7 в сети " + SysInfo.uptime; color: Theme.accent; font.weight: Font.DemiBold }
+                            Txt { text: I18n.t("niri \u00b7 в сети ") + SysInfo.uptime; color: Theme.accent; font.weight: Font.DemiBold }
                         }
                     }
                 }
@@ -382,7 +382,12 @@ PopupPanel {
                             Txt {
                                 Layout.fillWidth: true
                                 Layout.leftMargin: 6
+                                id: monthTitle
                                 text: db.loc.standaloneMonthName(db.view.getMonth()) + " " + db.view.getFullYear()
+                                transform: [
+                                    Translate { y: (monthTitle.visible && Settings.cfg.cookieBob) ? Settings.bobY * 0.5 : 0 },
+                                    Scale { xScale: (monthTitle.visible && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.2 : 1; yScale: (monthTitle.visible && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.4 : 1 }
+                                ]
                                 font.pixelSize: 15; font.weight: Font.Black
                             }
                             Key {
@@ -401,8 +406,9 @@ PopupPanel {
                             rowSpacing: 0
                             columnSpacing: 2
                             Repeater {
-                                model: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+                                model: [I18n.t("Пн"), I18n.t("Вт"), I18n.t("Ср"), I18n.t("Чт"), I18n.t("Пт"), I18n.t("Сб"), I18n.t("Вс")]
                                 delegate: Txt {
+                                    id: wd
                                     required property string modelData
                                     required property int index
                                     Layout.fillWidth: true; Layout.preferredWidth: 40
@@ -410,6 +416,11 @@ PopupPanel {
                                     text: modelData
                                     caps: true
                                     color: index > 4 ? Theme.accent : Theme.dim
+                                    transform: [
+                                        Rotation { origin.x: wd.width / 2; origin.y: wd.height / 2; angle: (wd.visible && Settings.cfg.cookieBob) ? Settings.bobAngle * 0.4 : 0 },
+                                        Translate { y: (wd.visible && Settings.cfg.cookieBob) ? Settings.bobY * 0.4 : 0 },
+                                        Scale { origin.x: wd.width / 2; origin.y: wd.height / 2; xScale: (wd.visible && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 : 1; yScale: (wd.visible && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 : 1 }
+                                    ]
                                     font.pixelSize: 11; font.weight: Font.Bold
                                 }
                             }
@@ -427,19 +438,38 @@ PopupPanel {
                                     readonly property bool today: d.toDateString() === Clock.date.toDateString()
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Layout.preferredWidth: 40; Layout.preferredHeight: 28
-                                    Cookie {
-                                        anchors.centerIn: parent
-                                        width: Math.min(34, parent.height + 6); height: width
-                                        visible: cell.today
-                                        color: Theme.accent
-                                        lobes: 8
-                                    }
-                                    Txt {
-                                        anchors.centerIn: parent
-                                        text: cell.d.getDate()
-                                        font.pixelSize: 12
-                                        color: cell.today ? Theme.inkAccent : (cell.inMonth ? Theme.fg : Theme.faint)
-                                        font.weight: cell.today ? Font.Black : Font.Medium
+                                    Item {
+                                        id: badge
+                                        anchors.fill: parent
+                                        // весь календарь двигается; сегодняшний день сильнее (цветок вместе с цифрой)
+                                        readonly property bool fx: visible
+                                            readonly property real amp: cell.today ? 0.7 : 0.4
+                                        transform: [
+                                            Rotation {
+                                                origin.x: badge.width / 2; origin.y: badge.height / 2
+                                                angle: (badge.fx && Settings.cfg.cookieBob) ? Settings.bobAngle * badge.amp : 0
+                                            },
+                                            Translate { y: (badge.fx && Settings.cfg.cookieBob) ? Settings.bobY * badge.amp : 0 },
+                                            Scale {
+                                                origin.x: badge.width / 2; origin.y: badge.height / 2
+                                                xScale: (badge.fx && Settings.cfg.cookieTween) ? 1 + Settings.tweenS * 0.6 : 1
+                                                yScale: (badge.fx && Settings.cfg.cookieTween) ? 1 - Settings.tweenS * 0.5 : 1
+                                            }
+                                        ]
+                                        Cookie {
+                                            anchors.centerIn: parent
+                                            width: Math.min(34, parent.height + 6); height: width
+                                            visible: cell.today
+                                            color: Theme.accent
+                                            lobes: 8
+                                        }
+                                        Txt {
+                                            anchors.centerIn: parent
+                                            text: cell.d.getDate()
+                                            font.pixelSize: 12
+                                            color: cell.today ? Theme.inkAccent : (cell.inMonth ? Theme.fg : Theme.faint)
+                                            font.weight: cell.today ? Font.Black : Font.Medium
+                                        }
                                     }
                                 }
                             }
@@ -502,7 +532,7 @@ PopupPanel {
                             }
                         }
                         Txt {
-                            text: Media.active && Media.title !== "" ? Media.title : "Ничего не играет"
+                            text: Media.active && Media.title !== "" ? Media.title : I18n.t("Ничего не играет")
                             Layout.fillWidth: true; Layout.topMargin: 8
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignHCenter
@@ -584,7 +614,7 @@ PopupPanel {
                         }
                     }
                     Txt {
-                        text: Media.active && Media.title !== "" ? Media.title : "Ничего не играет"
+                        text: Media.active && Media.title !== "" ? Media.title : I18n.t("Ничего не играет")
                         Layout.fillWidth: true; Layout.topMargin: 8
                         elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
                         color: Theme.inkAccentSoft
@@ -746,23 +776,23 @@ PopupPanel {
 
                         Pill {
                             visible: !Lyrics.marking && !Lyrics.custom
-                            label: "Разметить тайминги"; primary: true
+                            label: I18n.t("Разметить тайминги"); primary: true
                             onClicked: { Media.seek(0); mp.pos = 0; if (!Media.playing) Media.toggle(); lyr.positionViewAtBeginning(); Lyrics.startMark() }
                         }
                         Pill {
                             visible: Lyrics.marking
-                            label: "Строка началась  " + Lyrics.marks.length + "/" + Lyrics.lines.length; primary: true
+                            label: I18n.t("Строка началась  ") + Lyrics.marks.length + "/" + Lyrics.lines.length; primary: true
                             onClicked: Lyrics.tap(Media.position())
                         }
-                        Pill { visible: Lyrics.marking; label: "Отмена"; onClicked: Lyrics.cancelMark() }
-                        Pill { visible: Lyrics.custom && !Lyrics.marking; label: "Сбросить разметку"; onClicked: Lyrics.resetMarks() }
+                        Pill { visible: Lyrics.marking; label: I18n.t("Отмена"); onClicked: Lyrics.cancelMark() }
+                        Pill { visible: Lyrics.custom && !Lyrics.marking; label: I18n.t("Сбросить разметку"); onClicked: Lyrics.resetMarks() }
                     }
                     Txt {
                         anchors.centerIn: parent
                         visible: Lyrics.state !== "ok"
                         color: Theme.dim
                         font.pixelSize: 14
-                        text: Lyrics.state === "loading" ? "Ищу текст..." : (Lyrics.state === "error" ? "Не удалось загрузить текст" : "Текст не найден")
+                        text: Lyrics.state === "loading" ? I18n.t("Ищу текст...") : (Lyrics.state === "error" ? I18n.t("Не удалось загрузить текст") : I18n.t("Текст не найден"))
                     }
                 }
             }
@@ -778,24 +808,24 @@ PopupPanel {
             columnSpacing: 10
 
             PerfCard {
-                order: 0; glyph: "\uf2db"; label: "Процессор"; value: Stats.cpu; extra: Stats.cpuTemp + "\u00b0C"
+                order: 0; glyph: "\uf2db"; label: I18n.t("Процессор"); value: Stats.cpu; extra: Stats.cpuTemp + "\u00b0C"
                 color: Theme.accentContainer; ink: Theme.inkAccentContainer; lobes: 8
                 live: db.shown && db.tab === 2
             }
             PerfCard {
-                order: 1; glyph: "\uf390"; label: "Видеокарта"; value: Stats.gpuUtil; extra: Stats.gpuTemp + "\u00b0C"
-                color: Theme.tertiaryContainer; ink: Theme.inkTertiaryContainer; lobes: 6
+                order: 1; glyph: "\uf390"; label: I18n.t("Видеокарта"); value: Stats.gpuUtil; extra: Stats.gpuTemp + "\u00b0C"
+                color: Theme.accentContainer; ink: Theme.inkAccentContainer; lobes: 6
                 live: db.shown && db.tab === 2
             }
             PerfCard {
-                order: 2; glyph: "\uf538"; label: "Память"; value: Stats.ram
+                order: 2; glyph: "\uf538"; label: I18n.t("Память"); value: Stats.ram
                 color: Theme.accentSoft; ink: Theme.inkAccentSoft; lobes: 12
                 live: db.shown && db.tab === 2
             }
             PerfCard {
-                order: 3; glyph: "\uf2db"; label: "Видеопамять"
+                order: 3; glyph: "\uf2db"; label: I18n.t("Видеопамять")
                 value: Stats.vramTotal > 0 ? Stats.vramUsed * 100 / Stats.vramTotal : 0
-                extra: Stats.vramTotal > 0 ? (Stats.vramUsed / 1024).toFixed(1) + " / " + (Stats.vramTotal / 1024).toFixed(0) + " ГБ" : ""
+                extra: Stats.vramTotal > 0 ? (Stats.vramUsed / 1024).toFixed(1) + " / " + (Stats.vramTotal / 1024).toFixed(0) + I18n.t(" ГБ") : ""
                 lobes: 4
                 live: db.shown && db.tab === 2
             }

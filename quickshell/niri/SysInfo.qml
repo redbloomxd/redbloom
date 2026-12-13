@@ -16,9 +16,9 @@ Singleton {
         const d = Math.floor(sec / 86400)
         const h = Math.floor((sec % 86400) / 3600)
         const m = Math.floor((sec % 3600) / 60)
-        if (d > 0) return d + " д " + h + " ч"
-        if (h > 0) return h + " ч " + m + " мин"
-        return m + " мин"
+        if (d > 0) return d + I18n.t(" д ") + h + I18n.t(" ч")
+        if (h > 0) return h + I18n.t(" ч ") + m + I18n.t(" мин")
+        return m + I18n.t(" мин")
     }
 
     Process {

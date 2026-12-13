@@ -127,7 +127,7 @@ PanelWindow {
                 x: 22; y: 22
                 width: parent.width - 44
                 spacing: 10
-                Dots { visible: Settings.cfg.deskDate; text: Qt.locale("ru_RU").toString(Clock.date, "dddd, d MMMM"); font.pixelSize: 15 }
+                Dots { visible: Settings.cfg.deskDate; text: I18n.locale.toString(Clock.date, "dddd, d MMMM"); font.pixelSize: 15 }
                 Repeater {
                     model: Settings.cfg.deskStats ? [["CPU", Stats.cpu, Settings.cfg.deskCpu], ["GPU", Stats.gpuUtil, Settings.cfg.deskGpu], ["RAM", Stats.ram, Settings.cfg.deskRam]] : []
                     delegate: Row {
