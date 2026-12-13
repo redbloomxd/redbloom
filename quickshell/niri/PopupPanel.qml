@@ -27,7 +27,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    BackgroundEffect.blurRegion: Region { width: box.width; height: box.height; radius: box.radius }
+    BackgroundEffect.blurRegion: Region { width: win.shown && box.opacity > 0.99 ? box.width : 0; height: box.height; radius: box.radius }
 
     Rectangle {
         id: box
